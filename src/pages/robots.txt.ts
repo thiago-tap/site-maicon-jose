@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
   return new Response(corpo, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
       'X-Content-Type-Options': 'nosniff',
     },
   })

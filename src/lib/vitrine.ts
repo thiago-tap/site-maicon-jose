@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { fallback } from '../data/fallback'
 import { filmesFallback, type FilmeVitrine } from '../data/filmes'
 import type { AgendaVitrine } from './agenda'
@@ -160,11 +161,21 @@ export function normalizarMensagemWhatsapp(mensagem: string): string {
     .replace(/\bHello,\s*Maicon!/gi, 'Hello, Mayck!')
 }
 
+const vitrineDaRequisicao = new AsyncLocalStorage<Vitrine>()
+
+/** A página usa o mesmo snapshot que o middleware já buscou nesta requisição. */
+export function comVitrine<T>(dados: Vitrine, fn: () => T): T {
+  return vitrineDaRequisicao.run(dados, fn)
+}
+
 /**
  * Busca a vitrine ao vivo. Se falhar (build local sem env, painel fora), usa fallback.
  * No Worker: Cache API ~90s para não bater no painel a cada HTML.
  */
 export async function buscarVitrine(): Promise<Vitrine> {
+  const daRequisicao = vitrineDaRequisicao.getStore()
+  if (daRequisicao) return daRequisicao
+
   const url = typeof import.meta.env.SITE_VITRINE_URL === 'string' ? import.meta.env.SITE_VITRINE_URL : ''
   if (!url) return fallback
 

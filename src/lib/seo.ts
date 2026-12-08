@@ -1,12 +1,47 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Vitrine } from './vitrine'
 
 /** URL pública padrão do Worker (até domínio próprio). */
 export const SITE_PUBLICO_PADRAO = 'https://site-maicon-jose.catiteo.workers.dev'
 
+const origemDaRequisicao = new AsyncLocalStorage<string>()
+
+function origemDe(valor: string | undefined): string | undefined {
+  const texto = valor?.trim()
+  if (!texto) return undefined
+  try {
+    const url = new URL(texto)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
+    return url.origin
+  } catch {
+    return undefined
+  }
+}
+
+function urlPublicaConfigurada(): string | undefined {
+  const env = typeof import.meta.env.SITE_PUBLIC_URL === 'string' ? import.meta.env.SITE_PUBLIC_URL.trim() : ''
+  return origemDe(env)
+}
+
+function urlConfigurada(): string {
+  return urlPublicaConfigurada() || SITE_PUBLICO_PADRAO
+}
+
+/**
+ * Domínio que o Google deve indexar: `tenant.url` do painel, senão `SITE_PUBLIC_URL`,
+ * senão o host deste pedido, senão o Worker.
+ */
+export function urlCanonica(dados?: { tenant?: { url?: string } }, origemDoPedido?: string): string {
+  return origemDe(dados?.tenant?.url) || urlPublicaConfigurada() || origemDe(origemDoPedido) || SITE_PUBLICO_PADRAO
+}
+
+/** Vale para canonical, JSON-LD, robots e sitemap desta requisição. */
+export function comOrigem<T>(origem: string, fn: () => T): T {
+  return origemDaRequisicao.run(origem, fn)
+}
+
 export function urlDoSite(): string {
-  const env =
-    typeof import.meta.env.SITE_PUBLIC_URL === 'string' ? import.meta.env.SITE_PUBLIC_URL.trim() : ''
-  return (env || SITE_PUBLICO_PADRAO).replace(/\/+$/, '')
+  return origemDaRequisicao.getStore() || urlConfigurada()
 }
 
 export function absoluto(caminho: string, base = urlDoSite()): string {
