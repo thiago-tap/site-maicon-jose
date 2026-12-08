@@ -18,17 +18,21 @@ function origemDe(valor: string | undefined): string | undefined {
   }
 }
 
-function urlConfigurada(): string {
+function urlPublicaConfigurada(): string | undefined {
   const env = typeof import.meta.env.SITE_PUBLIC_URL === 'string' ? import.meta.env.SITE_PUBLIC_URL.trim() : ''
-  return origemDe(env) || SITE_PUBLICO_PADRAO
+  return origemDe(env)
+}
+
+function urlConfigurada(): string {
+  return urlPublicaConfigurada() || SITE_PUBLICO_PADRAO
 }
 
 /**
- * Domínio que o Google deve indexar: o `tenant.url` do painel, senão o host deste pedido,
- * senão `SITE_PUBLIC_URL` ou o Worker.
+ * Domínio que o Google deve indexar: `tenant.url` do painel, senão `SITE_PUBLIC_URL`,
+ * senão o host deste pedido, senão o Worker.
  */
 export function urlCanonica(dados?: { tenant?: { url?: string } }, origemDoPedido?: string): string {
-  return origemDe(dados?.tenant?.url) || origemDe(origemDoPedido) || urlConfigurada()
+  return origemDe(dados?.tenant?.url) || urlPublicaConfigurada() || origemDe(origemDoPedido) || SITE_PUBLICO_PADRAO
 }
 
 /** Vale para canonical, JSON-LD, robots e sitemap desta requisição. */

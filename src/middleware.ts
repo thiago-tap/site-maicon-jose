@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware'
 import { comOrigem, urlCanonica } from './lib/seo'
-import { buscarVitrine } from './lib/vitrine'
+import { buscarVitrine, comVitrine } from './lib/vitrine'
 
 /**
  * HTML curto na borda (s-maxage) + SWR — visita seguinte não espera o painel.
@@ -10,7 +10,7 @@ import { buscarVitrine } from './lib/vitrine'
 export const onRequest = defineMiddleware(async (context, next) => {
   const dados = await buscarVitrine()
   const origem = urlCanonica(dados, new URL(context.request.url).origin)
-  return comOrigem(origem, async () => {
+  return comOrigem(origem, () => comVitrine(dados, async () => {
     const resposta = await next()
     const tipo = resposta.headers.get('content-type') || ''
     if (!tipo.includes('text/html')) return resposta
@@ -24,5 +24,5 @@ export const onRequest = defineMiddleware(async (context, next) => {
       statusText: resposta.statusText,
       headers,
     })
-  })
+  }))
 })
