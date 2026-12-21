@@ -145,3 +145,9 @@ export function tiposPresentes(filmes: FilmeVitrine[]): TipoFilme[] {
   for (const filme of filmes) vistos.add(tipoDoFilme(filme))
   return tiposFilme.filter((t) => vistos.has(t))
 }
+
+/** Categorias dos chips em `/filmes`. Verticais ficam no trilho, fora do filtro. */
+export function tiposFiltraveis(filmes: FilmeVitrine[]): TipoFilme[] {
+  const horizontais = filmes.filter((f) => tipoDoFilme(f) !== 'vertical')
+  return tiposPresentes(horizontais).filter((t) => t !== 'vertical')
+}

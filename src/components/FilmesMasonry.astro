@@ -8,9 +8,8 @@ import {
   metaDoFilme,
   rotulosTipoFilme,
   tipoDoFilme,
-  tiposPresentes,
+  tiposFiltraveis,
   type FilmeVitrine,
-  type TipoFilme,
 } from '../data/filmes'
 
 type Props = {
@@ -28,7 +27,7 @@ function proporcaoDoIndice(i: number): string {
   return proporcoes[i % proporcoes.length]!
 }
 
-const tipos: TipoFilme[] = tiposPresentes(horizontais).filter((t) => t !== 'vertical')
+const tipos = tiposFiltraveis(filmes)
 const temFiltros = tipos.length > 1
 ---
 

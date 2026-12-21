@@ -1,42 +1,47 @@
 ---
+import { urlCapaPublica, type MidiaVitrine } from '../lib/vitrine'
+
 /**
- * Vídeo de fundo do hero (YouTube). Desktop e mobile com IDs separados.
- * Sem ID → só o gradient/still. prefers-reduced-motion → capa estática.
+ * Fundo do hero. Com YouTube, o vídeo cobre a tela (still do banner por baixo).
+ * Sem vídeo, a capa da Página inicial (`fotos.home-hero`) entra no lugar do preto;
+ * se ela estiver vazia, vale o still do banner.
+ * prefers-reduced-motion → só a foto, sem iframe.
  */
+
 type BannerVideo = {
   desktop?: { youtubeId?: string }
   mobile?: { youtubeId?: string }
-  capa?: {
-    url?: string
-    alt?: string
-    fontesAoVivo?: {
-      base?: { src: string }
-      computador?: { src: string }
-    }
-  }
+  capa?: MidiaVitrine
 }
 
 type Props = {
   banner?: BannerVideo
+  /** Foto de cima da Página inicial. */
+  capaHome?: MidiaVitrine
+  capaHomeMobile?: MidiaVitrine
   slugTenant?: string
 }
 
-const { banner, slugTenant } = Astro.props
+const { banner, capaHome, capaHomeMobile, slugTenant } = Astro.props
 const desktopId = banner?.desktop?.youtubeId?.trim() || ''
 const mobileId = banner?.mobile?.youtubeId?.trim() || ''
 const temVideo = Boolean(desktopId || mobileId)
 
-const capa = banner?.capa
-const capaSrc =
-  capa?.fontesAoVivo?.computador?.src ||
-  capa?.fontesAoVivo?.base?.src ||
-  (capa?.url && capa.url !== '.' && !capa.url.includes('/api/midia/file/') ? capa.url : undefined)
+const capaStill = urlCapaPublica(banner?.capa)
+const capaDaHome = urlCapaPublica(capaHome)
+const capaDaHomeMobile = urlCapaPublica(capaHomeMobile)
+const capaSrc = temVideo ? capaStill : capaDaHome || capaStill
+const capaMobileSrc =
+  !temVideo && capaDaHome && capaDaHomeMobile && capaDaHomeMobile !== capaDaHome
+    ? capaDaHomeMobile
+    : undefined
+const soFoto = !temVideo && Boolean(capaSrc)
 ---
 
 {
   temVideo || capaSrc ? (
     <div
-      class="hero__midia"
+      class:list={['hero__midia', soFoto && 'hero__midia--still']}
       data-hero-banner
       data-yt-desktop={desktopId || undefined}
       data-yt-mobile={mobileId || undefined}
@@ -44,17 +49,20 @@ const capaSrc =
       aria-hidden="true"
     >
       {capaSrc ? (
-        <img
-          class="hero__capa"
-          src={capaSrc}
-          alt="Mayck Filmes — filmmaker de casamentos em Brasília"
-          width="1920"
-          height="1080"
-          sizes="100vw"
-          decoding="async"
-          fetchpriority="high"
-          loading="eager"
-        />
+        <picture>
+          {capaMobileSrc ? <source media="(max-width: 767px)" srcset={capaMobileSrc} /> : null}
+          <img
+            class="hero__capa"
+            src={capaSrc}
+            alt=""
+            width="1920"
+            height="1080"
+            sizes="100vw"
+            decoding="async"
+            fetchpriority="high"
+            loading="eager"
+          />
+        </picture>
       ) : null}
       <div class="hero__video" data-hero-video hidden></div>
     </div>
