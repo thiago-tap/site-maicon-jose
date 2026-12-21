@@ -30,7 +30,7 @@ const temVideo = Boolean(desktopId || mobileId)
 const capaStill = urlCapaPublica(banner?.capa)
 const capaDaHome = urlCapaPublica(capaHome)
 const capaDaHomeMobile = urlCapaPublica(capaHomeMobile)
-const capaSrc = temVideo ? capaStill : capaDaHome || capaStill
+const capaSrc = temVideo ? capaStill : capaDaHome || capaDaHomeMobile || capaStill
 const capaMobileSrc =
   !temVideo && capaDaHome && capaDaHomeMobile && capaDaHomeMobile !== capaDaHome
     ? capaDaHomeMobile

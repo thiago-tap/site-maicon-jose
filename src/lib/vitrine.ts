@@ -230,9 +230,11 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
       }
     : { ...fallback.inicio, ...dados.inicio }
 
+  const corpoPreenchido = dados.sobre?.corpo?.trim()
   const sobre = seedFoto
     ? {
         ...fallback.sobre,
+        ...(corpoPreenchido ? { corpo: dados.sobre?.corpo } : {}),
         numeros: dados.sobre?.numeros?.length ? dados.sobre.numeros : fallback.sobre?.numeros,
       }
     : {
@@ -323,12 +325,17 @@ export function urlMidiaVitrine(foto?: MidiaVitrine): string | undefined {
 }
 
 /**
- * Capa usável no browser. `/api/midia/file/` exige login no painel (403)
- * e o placeholder `.` da vitrine leve não é arquivo.
+ * Capa usável no browser.
+ * `fontesAoVivo` já aponta para o derivado público.
+ * A `url` crua em `/api/midia/file/` exige login (403) e em `/api/derivados/`
+ * pode 404 enquanto o derivado não existe — nesses casos o hero fica no fallback.
  */
 export function urlCapaPublica(foto?: MidiaVitrine): string | undefined {
-  const url = urlMidiaVitrine(foto)
-  if (!url || url.includes('/api/midia/file/')) return undefined
+  const aoVivo = foto?.fontesAoVivo?.computador?.src || foto?.fontesAoVivo?.base?.src
+  if (aoVivo?.startsWith('https://') && !aoVivo.includes('/api/midia/file/')) return aoVivo
+  const url = foto?.url?.trim()
+  if (!url || url === '.' || !url.startsWith('https://')) return undefined
+  if (url.includes('/api/midia/file/') || url.includes('/api/derivados/')) return undefined
   return url
 }
 
