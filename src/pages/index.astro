@@ -28,6 +28,7 @@ import {
   linkWhatsapp,
   marcaDoSite,
   rotuloPreco,
+  seloDoPacote,
   urlRetratoSobre,
 } from '../lib/vitrine'
 
@@ -48,9 +49,9 @@ const descricao = dados.identidade?.descricao?.trim() || DESCRICAO_SEO_PADRAO
 const cidade = [dados.identidade?.cidade, dados.identidade?.uf].filter(Boolean).join(' / ')
 const sobreTitulo = dados.sobre?.titulo?.trim() || 'Sobre o Mayck'
 const sobreTexto =
-  dados.sobre?.apresentacao?.trim() ||
-  dados.sobre?.resumo?.trim() ||
-  'Filmes de casamento com olhar cinematográfico.'
+  [dados.sobre?.corpo, dados.sobre?.apresentacao, dados.sobre?.resumo]
+    .map((texto) => texto?.replace(/\r\n/g, '\n').trim())
+    .find((texto) => Boolean(texto)) || 'Filmes de casamento com olhar cinematográfico.'
 const sobreEstilo = dados.sobre?.estilo?.trim()
 const numeros = (dados.sobre?.numeros || []).filter(
   (n) => Number.isFinite(n.valor) && n.rotulo?.trim(),
@@ -104,7 +105,12 @@ const dadosEstruturados = [
   <main>
     <section class="hero" id="inicio" data-hero>
       <div class="hero__fundo" aria-hidden="true"></div>
-      <HeroBannerFundo banner={dados.inicio?.bannerVideo} slugTenant={slugTenant} />
+      <HeroBannerFundo
+        banner={dados.inicio?.bannerVideo}
+        capaHome={dados.fotos?.['home-hero']?.imagem}
+        capaHomeMobile={dados.fotos?.['home-hero']?.imagemCelular}
+        slugTenant={slugTenant}
+      />
       <div class="hero__conteudo">
         <p class="hero__marca revelar">
           {marca}
@@ -209,11 +215,12 @@ const dadosEstruturados = [
                 pacote.mensagemWhatsapp ||
                   `Olá, Mayck! Estava vendo os pacotes no site da Mayck Filmes e me interessei pelo pacote ${pacote.nome}. Podemos conversar sobre disponibilidade para a nossa data?`,
               )
+              const selo = seloDoPacote(pacote)
               return (
                 <article
                   class={`pacote revelar revelar--${Math.min(i, 3)}${pacote.destaque ? ' pacote--destaque' : ''}`}
                 >
-                  {pacote.selo ? <p class="pacote__selo">{pacote.selo}</p> : null}
+                  {selo ? <p class="pacote__selo">{selo}</p> : null}
                   <h3 class="pacote__nome">{pacote.nome}</h3>
                   <p class="pacote__preco">{rotuloPreco(pacote.preco, pacote.sobConsulta)}</p>
                   {pacote.chamada ? <p class="pacote__chamada">{pacote.chamada}</p> : null}

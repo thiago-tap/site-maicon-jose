@@ -3,6 +3,13 @@ import { fallback } from '../data/fallback'
 import { filmesFallback, type FilmeVitrine } from '../data/filmes'
 import type { AgendaVitrine } from './agenda'
 
+/** Foto pública da vitrine (derivados em `fontesAoVivo` ou URL https). */
+export type MidiaVitrine = {
+  url?: string
+  alt?: string
+  fontesAoVivo?: { base?: { src: string }; computador?: { src: string } }
+}
+
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug usado nesta landing. */
 export type Vitrine = {
   tenant?: { slug?: string; nome?: string; url?: string }
@@ -23,13 +30,13 @@ export type Vitrine = {
   }
   analytics?: { gaId?: string; gtmId?: string }
   marca?: {
-    monograma?: { url?: string; fontesAoVivo?: { base?: { src: string }; computador?: { src: string } } }
-    imagemSocial?: { url?: string; fontesAoVivo?: { base?: { src: string }; computador?: { src: string } } }
+    monograma?: MidiaVitrine
+    imagemSocial?: MidiaVitrine
   }
   fotos?: {
-    'sobre-retrato'?: {
-      imagem?: { url?: string; fontesAoVivo?: { base?: { src: string }; computador?: { src: string } } }
-    }
+    'sobre-retrato'?: { imagem?: MidiaVitrine }
+    /** Capa da Página inicial (foto de cima do topo). */
+    'home-hero'?: { imagem?: MidiaVitrine; imagemCelular?: MidiaVitrine }
   }
   inicio?: {
     especialidade?: string
@@ -37,14 +44,7 @@ export type Vitrine = {
     bannerVideo?: {
       desktop?: { youtubeId?: string; url?: string }
       mobile?: { youtubeId?: string; url?: string }
-      capa?: {
-        url?: string
-        alt?: string
-        fontesAoVivo?: {
-          base?: { src: string }
-          computador?: { src: string }
-        }
-      }
+      capa?: MidiaVitrine
     }
   }
   sobre?: {
@@ -52,6 +52,8 @@ export type Vitrine = {
     subtitulo?: string
     resumo?: string
     apresentacao?: string
+    /** Bio completa da seção Sobre. A apresentação curta da home fica em `apresentacao`. */
+    corpo?: string
     estilo?: string
     numeros?: Array<{ valor: number; rotulo: string }>
   }
@@ -228,9 +230,11 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
       }
     : { ...fallback.inicio, ...dados.inicio }
 
+  const corpoPreenchido = dados.sobre?.corpo?.trim()
   const sobre = seedFoto
     ? {
         ...fallback.sobre,
+        ...(corpoPreenchido ? { corpo: dados.sobre?.corpo } : {}),
         numeros: dados.sobre?.numeros?.length ? dados.sobre.numeros : fallback.sobre?.numeros,
       }
     : {
@@ -312,14 +316,36 @@ export function marcaDoSite(dados: Vitrine): string {
 }
 
 /** URL pública de imagem da vitrine (fontesAoVivo ou url http). */
-export function urlMidiaVitrine(foto?: {
-  url?: string
-  fontesAoVivo?: { base?: { src: string }; computador?: { src: string } }
-}): string | undefined {
+export function urlMidiaVitrine(foto?: MidiaVitrine): string | undefined {
   const aoVivo = foto?.fontesAoVivo?.computador?.src || foto?.fontesAoVivo?.base?.src
   if (aoVivo?.startsWith('https://')) return aoVivo
   const url = foto?.url?.trim()
   if (url && url !== '.' && url.startsWith('https://')) return url
+  return undefined
+}
+
+/**
+ * Capa usável no browser.
+ * `fontesAoVivo` já aponta para o derivado público.
+ * A `url` crua em `/api/midia/file/` exige login (403) e em `/api/derivados/`
+ * pode 404 enquanto o derivado não existe — nesses casos o hero fica no fallback.
+ */
+export function urlCapaPublica(foto?: MidiaVitrine): string | undefined {
+  const aoVivo = foto?.fontesAoVivo?.computador?.src || foto?.fontesAoVivo?.base?.src
+  if (aoVivo?.startsWith('https://') && !aoVivo.includes('/api/midia/file/')) return aoVivo
+  const url = foto?.url?.trim()
+  if (!url || url === '.' || !url.startsWith('https://')) return undefined
+  if (url.includes('/api/midia/file/') || url.includes('/api/derivados/')) return undefined
+  return url
+}
+
+const SELO_DESTAQUE_PADRAO = 'Mais escolhido'
+
+/** Selo do card: texto do painel; destaque sem texto usa o padrão. */
+export function seloDoPacote(pacote: { destaque?: boolean; selo?: string | null }): string | undefined {
+  const selo = pacote.selo?.trim()
+  if (selo) return selo
+  if (pacote.destaque) return SELO_DESTAQUE_PADRAO
   return undefined
 }
 

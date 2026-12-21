@@ -4,7 +4,7 @@ import Menu from '../components/Menu.astro'
 import FilmesMasonry from '../components/FilmesMasonry.astro'
 import FilmesVerticais from '../components/FilmesVerticais.astro'
 import Flutuantes from '../components/Flutuantes.astro'
-import { filmesFallback } from '../data/filmes'
+import { filmesFallback, tiposFiltraveis } from '../data/filmes'
 import {
   breadcrumbJsonLd,
   dadosNegocioJsonLd,
@@ -30,6 +30,10 @@ const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').tr
 const instagramUrl =
   dados.contato?.instagram?.url?.trim() ||
   (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const temFiltros = tiposFiltraveis(filmes).length > 1
+const leadArquivo = temFiltros
+  ? 'O olhar completo — filtre e assista. O fechamento continua pelo WhatsApp.'
+  : 'O olhar completo — assista. O fechamento continua pelo WhatsApp.'
 const titulo = `Filmes de casamento — ${marca} | Brasília-DF`
 const dadosEstruturados = [
   dadosNegocioJsonLd(dados, `${urlDoSite()}/filmes`),
@@ -59,9 +63,7 @@ const dadosEstruturados = [
       <div class="container">
         <p class="rotulo revelar">Arquivo</p>
         <h1 class="titulo-secao revelar">Todos os filmes</h1>
-        <p class="lead revelar">
-          O olhar completo — filtre e assista. O fechamento continua pelo WhatsApp.
-        </p>
+        <p class="lead revelar">{leadArquivo}</p>
       </div>
     </section>
 
