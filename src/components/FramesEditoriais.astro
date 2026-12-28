@@ -19,9 +19,26 @@ if (mosaico) {
 }
 
 function sizesDaFoto(indiceNoBloco: number, tamanhoDoBloco: number): string {
-  if (tamanhoDoBloco <= 1) return '(max-width: 64rem) 100vw, 72rem'
-  if (indiceNoBloco === 0) return '(max-width: 40rem) 100vw, (max-width: 64rem) 66vw, 58vw'
-  return '(max-width: 40rem) 50vw, (max-width: 64rem) 33vw, 28vw'
+  const larguraEstreita = larguraNoMosaicoEstreito(indiceNoBloco, tamanhoDoBloco)
+  const larguraLarga = larguraNoMosaicoLargo(indiceNoBloco, tamanhoDoBloco)
+  return `(max-width: 64rem) ${larguraEstreita}, ${larguraLarga}`
+}
+
+function larguraNoMosaicoEstreito(indice: number, tamanho: number): string {
+  if (tamanho <= 1) return '100vw'
+  if (tamanho === 3 || tamanho === 5) return indice === 0 ? '100vw' : '50vw'
+  if (tamanho === 4 || tamanho === 6) return indice === 0 || indice === 3 ? '100vw' : '50vw'
+  return '50vw'
+}
+
+function larguraNoMosaicoLargo(indice: number, tamanho: number): string {
+  if (tamanho <= 1) return '56rem'
+  if (tamanho === 2) return '50vw'
+  if (tamanho === 4 && indice === 3) return '92vw'
+  if (tamanho === 5 && indice >= 3) return '46vw'
+  if (tamanho === 6 && indice >= 3) return '31vw'
+  if (indice === 0) return '54vw'
+  return '38vw'
 }
 ---
 
