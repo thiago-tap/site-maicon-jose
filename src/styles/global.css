@@ -169,12 +169,61 @@ a {
   color: var(--ouro);
 }
 
+.nav__abrir {
+  display: grid;
+  gap: 0.38rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-content: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ouro) 35%, transparent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav__abrir span {
+  display: block;
+  width: 1.15rem;
+  height: 1px;
+  background: var(--creme);
+}
+
+.nav__abrir:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 3px;
+}
+
 .nav__links {
   display: none;
   gap: 1.35rem;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.nav[data-menu-aberto] .nav__links {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  z-index: 40;
+  top: 4.6rem;
+  right: 0;
+  left: 0;
+  gap: 0;
+  padding: 0.5rem var(--pad) 1.25rem;
+  background: rgba(7, 7, 9, 0.97);
+  border-bottom: 1px solid color-mix(in srgb, var(--ouro) 22%, transparent);
+}
+
+.nav[data-menu-aberto] .nav__links a {
+  display: block;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ouro) 12%, transparent);
+  font-size: 0.82rem;
+}
+
+body.menu-aberto {
+  overflow: hidden;
 }
 
 .nav__links a {
@@ -191,8 +240,25 @@ a {
 }
 
 @media (width >= 56rem) {
-  .nav__links {
+  .nav__abrir {
+    display: none;
+  }
+
+  .nav__links,
+  .nav[data-menu-aberto] .nav__links {
     display: flex;
+    position: static;
+    flex-direction: row;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .nav[data-menu-aberto] .nav__links a {
+    display: inline;
+    padding: 0;
+    border: 0;
+    font-size: 0.72rem;
   }
 }
 
@@ -383,6 +449,11 @@ a {
 
 /* —— Reveal —— */
 .revelar {
+  opacity: 1;
+  transform: none;
+}
+
+.js .revelar {
   opacity: 0;
   transform: translateY(1.4rem);
   transition:
@@ -390,9 +461,18 @@ a {
     transform 0.8s ease;
 }
 
-.revelar[data-visivel] {
+.js .revelar[data-visivel] {
   opacity: 1;
   transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .revelar,
+  .js .revelar[data-visivel] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .revelar--1 {
@@ -1405,13 +1485,24 @@ body.cinema-aberto .consentimento {
 }
 
 .agenda-faixa__texto {
+  display: block;
   margin: 0;
   text-align: center;
   font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-decoration: none;
   color: var(--creme);
+}
+
+.agenda-faixa__texto:hover {
+  color: var(--ouro-claro);
+}
+
+.agenda-faixa__texto:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 4px;
 }
 
 /* —— Diferenciais —— */
@@ -2093,6 +2184,29 @@ body.cinema-aberto .consentimento {
 }
 
 .cta-final__email a:hover {
+  color: var(--ouro-claro);
+}
+
+.politica {
+  padding: 8rem 0 5rem;
+}
+
+.politica__largura {
+  max-width: 42rem;
+}
+
+.politica h2 {
+  margin: 2.2rem 0 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+
+.politica p {
+  color: var(--cinza-claro);
+}
+
+.politica a {
   color: var(--ouro-claro);
 }
 

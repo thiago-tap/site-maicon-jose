@@ -53,6 +53,25 @@
         return
       }
 
+      const foto = alvo.closest<HTMLElement>('[data-frame-abrir]')
+      if (foto) {
+        const fotoTitulo = foto.dataset.alt?.trim()
+        rastrear('abrir_lightbox', {
+          pagina: paginaAtual(),
+          local: 'mosaico',
+          ...(fotoTitulo ? { foto_titulo: fotoTitulo } : {}),
+        })
+        return
+      }
+
+      const mes = alvo.closest<HTMLElement>('[data-mes]')
+      if (mes?.dataset.mes) {
+        rastrear('clique_mes_agenda', {
+          pagina: paginaAtual(),
+          mes: mes.dataset.mes,
+        })
+      }
+
       const href = hrefDe(alvo)
       if (!href) return
 
@@ -89,6 +108,21 @@
           pagina,
         })
       }
+    },
+    true,
+  )
+
+  document.addEventListener(
+    'toggle',
+    (evento) => {
+      const item = evento.target
+      if (!(item instanceof HTMLDetailsElement) || !item.open) return
+      if (!item.classList.contains('faq__item')) return
+      const pergunta = item.querySelector('.faq__pergunta')?.textContent?.trim()
+      rastrear('abrir_faq', {
+        pagina: paginaAtual(),
+        ...(pergunta ? { pergunta } : {}),
+      })
     },
     true,
   )

@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro'
+import Menu from '../components/Menu.astro'
+import Rodape from '../components/Rodape.astro'
+import Flutuantes from '../components/Flutuantes.astro'
+import { breadcrumbJsonLd, dadosNegocioJsonLd, dimensoesImagemSocial, imagemSocial, urlDoSite } from '../lib/seo'
+import { buscarVitrine, emailDeContato, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
+
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const especialidade =
+  dados.inicio?.especialidade?.trim() ||
+  dados.identidade?.especialidade?.trim() ||
+  'Filmmaker de casamentos'
+const email = emailDeContato(dados) || 'contato@mayck.com.br'
+const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim()
+const instagramUrl =
+  dados.contato?.instagram?.url?.trim() ||
+  (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const whatsapp = linkWhatsapp(dados)
+const og = imagemSocial(dados)
+const titulo = 'Política de Privacidade — Mayck Filmes'
+const descricao =
+  'Como a Mayck Filmes trata dados de navegação, cookies de análise e mensagens enviadas voluntariamente pelo site.'
+---
+
+<Base
+  titulo={titulo}
+  descricao={descricao}
+  imagemOg={og}
+  imagemOgDimensoes={dimensoesImagemSocial(dados, og)}
+  caminhoCanonico="/politica-de-privacidade"
+  dadosEstruturados={[
+    dadosNegocioJsonLd(dados, `${urlDoSite()}/politica-de-privacidade`),
+    breadcrumbJsonLd([
+      { nome: 'Início', caminho: '/' },
+      { nome: 'Política de Privacidade', caminho: '/politica-de-privacidade' },
+    ]),
+  ]}
+  marcaSite={marca}
+  cidade={dados.identidade?.cidade || 'Brasília'}
+  uf={dados.identidade?.uf || 'DF'}
+  gaId={dados.analytics?.gaId?.trim() || ''}
+  gtmId={dados.analytics?.gtmId?.trim() || ''}
+>
+  <Menu marca={marca} especialidade={especialidade} pagina="outra" />
+
+  <main class="politica">
+    <div class="container politica__largura">
+      <p class="rotulo">Privacidade</p>
+      <h1 class="titulo-secao">Política de Privacidade</h1>
+      <p class="lead">
+        Esta página explica, de forma direta, quais dados o site da {marca} usa e para quê. Não pedimos cadastro e não
+        vendemos dados.
+      </p>
+
+      <h2>Quem é o responsável</h2>
+      <p>
+        O site mayck.com.br é da {marca}, com atendimento a partir de Brasília-DF. Para qualquer pedido sobre seus dados,
+        escreva para <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+
+      <h2>Cookies e Google Analytics</h2>
+      <p>
+        Usamos o Google Analytics para entender, de forma agregada, como o site é visitado: páginas abertas, cliques em
+        WhatsApp, Instagram, e-mail e vídeos, abertura de fotos, perguntas frequentes e meses da agenda. Esses cookies de
+        análise só são ativados se você aceitar no aviso de cookies. O Consent Mode do Google começa negado e só muda
+        depois dessa escolha. Você pode recusar e continuar navegando normalmente.
+      </p>
+
+      <h2>Mensagens que você envia</h2>
+      <p>
+        Se você chama no WhatsApp ou preenche o formulário de contato, os dados que você mesmo escreve — nomes, data,
+        local e a mensagem — seguem para o WhatsApp da Mayck Filmes. O formulário não grava essas informações neste
+        site: ele só monta a conversa. Usamos o conteúdo para responder sobre disponibilidade e o filme do casamento.
+      </p>
+
+      <h2>O que não fazemos</h2>
+      <p>
+        Não criamos conta de usuário, não processamos pagamento neste site e não usamos os dados de contato para vender
+        lista a terceiros. Links para Instagram e YouTube levam você a esses serviços, que têm as próprias políticas.
+      </p>
+
+      <h2>Seus direitos</h2>
+      <p>
+        Pela LGPD, você pode pedir confirmação, acesso, correção ou exclusão dos dados que tenha nos enviado por e-mail
+        ou WhatsApp, quando eles ainda estiverem conosco. O canal é <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+    </div>
+  </main>
+
+  <Rodape marca={marca} instagramUrl={instagramUrl} email={email} />
+
+  <script>
+    document.documentElement.classList.add('js')
+  </script>
+  <Flutuantes whatsapp={whatsapp} />
+</Base>

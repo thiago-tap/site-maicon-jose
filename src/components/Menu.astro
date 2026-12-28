@@ -3,7 +3,7 @@
  * Menu único em todas as páginas.
  * Home: âncoras (#…). Demais páginas: volta para a home com âncora (/#…).
  */
-type Pagina = 'inicio' | 'videos' | 'agenda'
+type Pagina = 'inicio' | 'videos' | 'agenda' | 'outra'
 
 type Props = {
   marca: string
@@ -29,7 +29,18 @@ const itens = [
     {marca}
     <span>{especialidade}</span>
   </a>
-  <ul class="nav__links">
+  <button
+    type="button"
+    class="nav__abrir"
+    data-menu-abrir
+    aria-expanded="false"
+    aria-controls="menu-principal"
+    aria-label="Abrir menu"
+  >
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+  </button>
+  <ul class="nav__links" id="menu-principal">
     {
       itens.map((item) => (
         <li>
@@ -48,3 +59,56 @@ const itens = [
     }
   </ul>
 </header>
+
+<script>
+  function iniciarMenu() {
+    const nav = document.querySelector<HTMLElement>('[data-nav]')
+    const botao = document.querySelector<HTMLButtonElement>('[data-menu-abrir]')
+    const painel = document.getElementById('menu-principal')
+    if (!nav || !botao || !painel) return
+    if (nav.dataset.menuPronto === '1') return
+    nav.dataset.menuPronto = '1'
+
+    const navEl = nav
+    const botaoEl = botao
+
+    function aberto() {
+      return navEl.hasAttribute('data-menu-aberto')
+    }
+
+    function definir(abrir: boolean) {
+      navEl.toggleAttribute('data-menu-aberto', abrir)
+      botaoEl.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+      botaoEl.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu')
+      document.body.classList.toggle('menu-aberto', abrir)
+    }
+
+    botaoEl.addEventListener('click', () => definir(!aberto()))
+
+    painel.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => definir(false))
+    })
+
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && aberto()) {
+        definir(false)
+        botaoEl.focus()
+      }
+    })
+
+    document.addEventListener('click', (evento) => {
+      if (!aberto()) return
+      const alvo = evento.target
+      if (!(alvo instanceof Node)) return
+      if (navEl.contains(alvo)) return
+      definir(false)
+    })
+
+    window.matchMedia('(width >= 56rem)').addEventListener('change', (evento) => {
+      if (evento.matches) definir(false)
+    })
+  }
+
+  iniciarMenu()
+  document.addEventListener('astro:page-load', iniciarMenu)
+</script>

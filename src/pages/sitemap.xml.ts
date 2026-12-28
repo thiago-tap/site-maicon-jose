@@ -4,7 +4,7 @@ import { buscarVitrine } from '../lib/vitrine'
 
 export const prerender = false
 
-const paginas = ['/', '/filmes', '/agenda']
+const paginas = ['/', '/filmes', '/agenda', '/politica-de-privacidade']
 
 export const GET: APIRoute = async () => {
   const dados = await buscarVitrine()

@@ -152,6 +152,8 @@ const totalHorizontais = horizontais.length
 }
 
 <script>
+  import { definirFundoInerte, prenderTab } from '../lib/cinemaFoco'
+
   function montarEmbed(youtubeId: string): string {
     const params = new URLSearchParams({
       autoplay: '1',
@@ -199,6 +201,7 @@ const totalHorizontais = horizontais.length
     function fechar() {
       cinemaEl.hidden = true
       document.body.classList.remove('cinema-aberto')
+      definirFundoInerte(cinemaEl, false)
       palcoEl.replaceChildren()
       erroNode.hidden = true
       ultimoFoco?.focus()
@@ -224,6 +227,7 @@ const totalHorizontais = horizontais.length
         'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
       iframe.allowFullscreen = true
       iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+      iframe.tabIndex = -1
       iframe.addEventListener('error', () => {
         erroNode.hidden = false
       })
@@ -232,6 +236,7 @@ const totalHorizontais = horizontais.length
       if (cinemaEl.parentElement !== document.body) document.body.append(cinemaEl)
       cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
+      definirFundoInerte(cinemaEl, true)
       const fecharBtn = cinemaEl.querySelector('.cinema__fechar')
       if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     }
@@ -246,8 +251,22 @@ const totalHorizontais = horizontais.length
       el.addEventListener('click', fechar)
     })
 
-    document.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape' && !cinemaEl.hidden) fechar()
+    window.addEventListener(
+      'keydown',
+      (evento) => {
+        if (cinemaEl.hidden) return
+        if (evento.key === 'Escape') fechar()
+        prenderTab(evento, cinemaEl)
+      },
+      true,
+    )
+
+    document.addEventListener('focusin', (evento) => {
+      if (cinemaEl.hidden) return
+      const alvo = evento.target
+      if (alvo instanceof Node && cinemaEl.contains(alvo)) return
+      const fecharBtn = cinemaEl.querySelector('.cinema__fechar')
+      if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     })
   }
 

@@ -12,6 +12,7 @@ import FormularioContato from '../components/FormularioContato.astro'
 import ContatoCanais from '../components/ContatoCanais.astro'
 import HeroBannerFundo from '../components/HeroBannerFundo.astro'
 import Flutuantes from '../components/Flutuantes.astro'
+import Rodape from '../components/Rodape.astro'
 import { agendaTemMeses } from '../lib/agenda'
 import { filmesFallback } from '../data/filmes'
 import { iniciais } from '../lib/format'
@@ -93,7 +94,7 @@ const dadosEstruturados = [
   dadosNegocioJsonLd(dados, `${urlDoSite()}/`),
   faqJsonLd(faq.map((f) => ({ pergunta: f.pergunta, resposta: f.resposta }))),
   breadcrumbJsonLd([{ nome: 'Início', caminho: '/' }]),
-  ...videosJsonLd(filmes),
+  ...(await videosJsonLd(filmes, dados.geradoEm)),
 ]
 ---
 
@@ -122,13 +123,13 @@ const dadosEstruturados = [
         slugTenant={slugTenant}
       />
       <div class="hero__conteudo">
-        <p class="hero__marca revelar">
+        <p class="hero__marca">
           {marca}
           <small>{especialidade}</small>
         </p>
-        <h1 class="revelar revelar--1">{frase}</h1>
-        <p class="hero__frase revelar revelar--2">{lema}</p>
-        <div class="hero__ctas revelar revelar--3">
+        <h1>{frase}</h1>
+        <p class="hero__frase">{lema}</p>
+        <div class="hero__ctas">
           {
             whatsapp ? (
               <a class="btn btn--ouro" href={whatsapp} target="_blank" rel="noopener noreferrer" data-ga-local="hero">
@@ -146,7 +147,7 @@ const dadosEstruturados = [
         </div>
         {
           cidade ? (
-            <p class="hero__lugar revelar revelar--3">{especialidade} · {cidade}</p>
+            <p class="hero__lugar">{especialidade} · {cidade}</p>
           ) : null
         }
       </div>
@@ -341,37 +342,7 @@ const dadosEstruturados = [
     </section>
   </main>
 
-  <footer class="rodape">
-    <p class="rodape__marca">{marca}</p>
-    <div class="rodape__links">
-      <a href="#filmes">Filmes</a>
-      <a href="/filmes">Todos os filmes</a>
-      <a href="/agenda">Agenda</a>
-      <a href="#pacotes">Investimento</a>
-      <a href="#contato">Contato</a>
-      {
-        instagramUrl ? (
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-ga-local="rodape">
-            Instagram
-          </a>
-        ) : null
-      }
-      {
-        email ? (
-          <a href={`mailto:${email}`} data-ga-local="rodape">
-            {email}
-          </a>
-        ) : null
-      }
-    </div>
-    <p class="rodape__credito">
-      Desenvolvido por:{' '}
-      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer" data-ga-local="rodape"
-        >Thiago Albuquerque</a
-      >
-      {' · '}Estúdio Sites
-    </p>
-  </footer>
+  <Rodape marca={marca} instagramUrl={instagramUrl} email={email} inicio />
 
   <Flutuantes whatsapp={whatsapp} />
 

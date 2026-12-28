@@ -1,0 +1,43 @@
+---
+type Props = {
+  marca: string
+  instagramUrl?: string
+  email?: string
+  inicio?: boolean
+}
+
+const { marca, instagramUrl = '', email = '', inicio = false } = Astro.props
+---
+
+<footer class="rodape">
+  <p class="rodape__marca">{marca}</p>
+  <div class="rodape__links">
+    {inicio ? <a href="#filmes">Filmes</a> : <a href="/">Início</a>}
+    <a href="/filmes">{inicio ? 'Todos os filmes' : 'Filmes'}</a>
+    <a href="/agenda">Agenda</a>
+    {inicio ? <a href="#pacotes">Investimento</a> : null}
+    <a href={inicio ? '#contato' : '/#contato'}>Contato</a>
+    <a href="/politica-de-privacidade">Política de Privacidade</a>
+    {
+      instagramUrl ? (
+        <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-ga-local="rodape">
+          Instagram
+        </a>
+      ) : null
+    }
+    {
+      email ? (
+        <a href={`mailto:${email}`} data-ga-local="rodape">
+          {email}
+        </a>
+      ) : null
+    }
+  </div>
+  <p class="rodape__credito">
+    Desenvolvido por:{' '}
+    <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer" data-ga-local="rodape"
+      >Thiago Albuquerque</a
+    >
+    {' · '}Estúdio Sites
+  </p>
+</footer>
