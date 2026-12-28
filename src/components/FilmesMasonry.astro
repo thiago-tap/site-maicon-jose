@@ -202,6 +202,7 @@ const temFiltros = tipos.length > 1
       })
       palcoEl.append(iframe)
 
+      if (cinemaEl.parentElement !== document.body) document.body.append(cinemaEl)
       cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
       const fecharBtn = cinemaEl.querySelector('.cinema__fechar')

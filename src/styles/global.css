@@ -604,6 +604,13 @@ body.cinema-aberto {
   overflow: hidden;
 }
 
+body.cinema-aberto .flutuante-wa,
+body.cinema-aberto .flutuante-topo,
+body.cinema-aberto .consentimento {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .cinema[hidden] {
   display: none !important;
 }
@@ -1353,7 +1360,7 @@ body.cinema-aberto {
 
 /* —— Contato + formulário WhatsApp —— */
 .contato {
-  padding: 6rem 0;
+  padding: 6rem 0 7.5rem;
   background:
     radial-gradient(ellipse 50% 60% at 70% 40%, rgba(197, 160, 89, 0.12), transparent 65%),
     var(--noite);
@@ -1733,7 +1740,7 @@ body.cinema-aberto {
 
 /* —— CTA final (arquivo /filmes) —— */
 .cta-final {
-  padding: 5.5rem 0;
+  padding: 5.5rem 0 7.5rem;
   text-align: center;
   background:
     radial-gradient(ellipse 50% 60% at 50% 40%, rgba(197, 153, 75, 0.14), transparent 65%),
