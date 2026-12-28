@@ -51,10 +51,10 @@ const legenda = ['disponivel', 'poucas-datas', 'esgotado', 'sem-info'] as const
         <div class="agenda-meses__anos">
           {anos.map(({ ano, meses: lista }) => (
             <section class="agenda-ano revelar" aria-labelledby={`ano-${ano}`}>
-              <h3 id={`ano-${ano}`} class="agenda-ano__titulo">
+              <h2 id={`ano-${ano}`} class="agenda-ano__titulo">
                 {ano}
                 <span aria-hidden="true" />
-              </h3>
+              </h2>
               <ul class="agenda-ano__grade">
                 {lista.map(({ mes, nome, estado, consultavel }) => {
                   const waMes = consultavel

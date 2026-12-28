@@ -89,6 +89,8 @@ const verticais = filmesVerticais(filmes)
 }
 
 <script>
+  import { definirFundoInerte, prenderTab } from '../lib/cinemaFoco'
+
   function montarEmbed(youtubeId: string): string {
     const params = new URLSearchParams({
       autoplay: '1',
@@ -96,8 +98,8 @@ const verticais = filmesVerticais(filmes)
       rel: '0',
       modestbranding: '1',
       iv_load_policy: '3',
-      controls: '0',
-      disablekb: '1',
+      controls: '1',
+      disablekb: '0',
       cc_load_policy: '0',
       fs: '1',
     })
@@ -134,6 +136,7 @@ const verticais = filmesVerticais(filmes)
     function fechar() {
       cinemaEl.hidden = true
       document.body.classList.remove('cinema-aberto')
+      definirFundoInerte(cinemaEl, false)
       palcoEl.replaceChildren()
       erroNode.hidden = true
       ultimoFoco?.focus()
@@ -159,6 +162,7 @@ const verticais = filmesVerticais(filmes)
         'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
       iframe.allowFullscreen = true
       iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+      iframe.tabIndex = 0
       iframe.addEventListener('error', () => {
         erroNode.hidden = false
       })
@@ -167,6 +171,7 @@ const verticais = filmesVerticais(filmes)
       if (cinemaEl.parentElement !== document.body) document.body.append(cinemaEl)
       cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
+      definirFundoInerte(cinemaEl, true)
       const fecharBtn = cinemaEl.querySelector('.cinema__fechar')
       if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     }
@@ -181,8 +186,22 @@ const verticais = filmesVerticais(filmes)
       el.addEventListener('click', fechar)
     })
 
-    document.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape' && !cinemaEl.hidden) fechar()
+    window.addEventListener(
+      'keydown',
+      (evento) => {
+        if (cinemaEl.hidden) return
+        if (evento.key === 'Escape') fechar()
+        prenderTab(evento, cinemaEl)
+      },
+      true,
+    )
+
+    document.addEventListener('focusin', (evento) => {
+      if (cinemaEl.hidden) return
+      const alvo = evento.target
+      if (alvo instanceof Node && cinemaEl.contains(alvo)) return
+      const fecharBtn = cinemaEl.querySelector('.cinema__fechar')
+      if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     })
   }
 

@@ -151,6 +151,110 @@ function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {
   )
 }
 
+/** Datas e durações conferidas nas páginas públicas dos trailers em 28/12/2026. */
+const METADADOS_CONHECIDOS: Record<string, { uploadDate: string; duration: string }> = {
+  YlAOIQvs1sg: { uploadDate: '2026-11-05', duration: 'PT1M24S' },
+  '1lf1Nv_BBuU': { uploadDate: '2026-11-05', duration: 'PT2M3S' },
+}
+
+type MetadadosVideo = { uploadDate?: string; duration?: string }
+
+const TTL_FALHA_MS = 60_000
+const cacheYoutube = new Map<string, { meta: MetadadosVideo; expira: number }>()
+const buscasYoutube = new Map<string, Promise<MetadadosVideo>>()
+
+function duracaoDoFilme(filme: FilmeVitrine): string | undefined {
+  const texto = filme.duration?.trim()
+  return texto && /^PT(?:\d+H)?(?:\d+M)?(?:\d+S)?$/.test(texto) && texto !== 'PT' ? texto : undefined
+}
+
+function segundosParaIso(valor: string | undefined): string | undefined {
+  const total = Number(valor)
+  if (!Number.isFinite(total) || total <= 0) return undefined
+  const horas = Math.floor(total / 3600)
+  const minutos = Math.floor((total % 3600) / 60)
+  const segundos = total % 60
+  return `PT${horas ? `${horas}H` : ''}${minutos ? `${minutos}M` : ''}${segundos ? `${segundos}S` : ''}`
+}
+
+function playerDoYoutube(html: string): { lengthSeconds?: string; publishDate?: string } | undefined {
+  const marca = 'ytInitialPlayerResponse = '
+  const inicio = html.indexOf(marca)
+  if (inicio < 0) return undefined
+  const jsonInicio = inicio + marca.length
+  let profundidade = 0
+  for (let i = jsonInicio; i < html.length; i++) {
+    const caractere = html[i]
+    if (caractere === '{') profundidade++
+    else if (caractere === '}') {
+      profundidade--
+      if (profundidade === 0) {
+        try {
+          const dados = JSON.parse(html.slice(jsonInicio, i + 1)) as {
+            videoDetails?: { lengthSeconds?: string }
+            microformat?: { playerMicroformatRenderer?: { publishDate?: string; uploadDate?: string } }
+          }
+          return {
+            lengthSeconds: dados.videoDetails?.lengthSeconds,
+            publishDate:
+              dados.microformat?.playerMicroformatRenderer?.uploadDate ||
+              dados.microformat?.playerMicroformatRenderer?.publishDate,
+          }
+        } catch {
+          return undefined
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+async function buscarMetadadosYoutube(youtubeId: string): Promise<MetadadosVideo> {
+  try {
+    const resposta = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`, {
+      headers: {
+        'Accept-Language': 'en',
+        'User-Agent': 'Mozilla/5.0',
+      },
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!resposta.ok) return {}
+    const html = await resposta.text()
+    const player = playerDoYoutube(html)
+    return {
+      uploadDate: diaIso(player?.publishDate),
+      duration: segundosParaIso(player?.lengthSeconds),
+    }
+  } catch {
+    return {}
+  }
+}
+
+async function metadadosDoYoutube(youtubeId: string): Promise<MetadadosVideo> {
+  const agora = Date.now()
+  const cached = cacheYoutube.get(youtubeId)
+  if (cached && cached.expira > agora) return cached.meta
+
+  const emAndamento = buscasYoutube.get(youtubeId)
+  if (emAndamento) return emAndamento
+
+  const busca = buscarMetadadosYoutube(youtubeId)
+    .then((meta) => {
+      const falhou = !meta.uploadDate && !meta.duration
+      cacheYoutube.set(youtubeId, {
+        meta,
+        expira: falhou ? Date.now() + TTL_FALHA_MS : Number.POSITIVE_INFINITY,
+      })
+      return meta
+    })
+    .finally(() => {
+      buscasYoutube.delete(youtubeId)
+    })
+
+  buscasYoutube.set(youtubeId, busca)
+  return busca
+}
+
 function descricaoDoFilme(filme: FilmeVitrine): string {
   const propria = filme.descricao?.trim()
   if (propria) return propria
@@ -165,8 +269,8 @@ function thumbnailDoFilme(filme: FilmeVitrine): string | undefined {
   return capaDoFilme(filme)?.src
 }
 
-/** VideoObject por filme. Omite campos ausentes — sem datas inventadas. */
-export function videoObjectJsonLd(filme: FilmeVitrine): Record<string, unknown> | null {
+/** VideoObject por filme. Sem `uploadDate` real, o vídeo não entra no JSON-LD. */
+export async function videoObjectJsonLd(filme: FilmeVitrine): Promise<Record<string, unknown> | null> {
   const nome = filme.titulo?.trim()
   if (!nome) return null
 
@@ -174,22 +278,34 @@ export function videoObjectJsonLd(filme: FilmeVitrine): Record<string, unknown> 
   const contentUrl = filme.url?.trim() || (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : undefined)
   const embedUrl = youtubeId ? `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}` : undefined
   const thumbnailUrl = thumbnailDoFilme(filme)
-  const uploadDate = dataDeUploadDoFilme(filme)
+  const conhecido = youtubeId ? METADADOS_CONHECIDOS[youtubeId] : undefined
+  let uploadDate = dataDeUploadDoFilme(filme) || conhecido?.uploadDate
+  let duration = duracaoDoFilme(filme) || conhecido?.duration
+
+  if (youtubeId && (!uploadDate || !duration)) {
+    const remoto = await metadadosDoYoutube(youtubeId)
+    uploadDate = uploadDate || remoto.uploadDate
+    duration = duration || remoto.duration
+  }
+
+  if (!uploadDate) return null
   const descricao = descricaoDoFilme(filme)
 
   return {
     '@type': 'VideoObject',
     name: nome,
     description: descricao,
+    uploadDate,
+    ...(duration ? { duration } : {}),
     ...(thumbnailUrl ? { thumbnailUrl } : {}),
     ...(embedUrl ? { embedUrl } : {}),
     ...(contentUrl ? { contentUrl } : {}),
-    ...(uploadDate ? { uploadDate } : {}),
   }
 }
 
-export function videosJsonLd(filmes: FilmeVitrine[] | undefined): Array<Record<string, unknown>> {
-  return (filmes || []).map(videoObjectJsonLd).filter((item): item is Record<string, unknown> => Boolean(item))
+export async function videosJsonLd(filmes: FilmeVitrine[] | undefined): Promise<Array<Record<string, unknown>>> {
+  const itens = await Promise.all((filmes || []).map((filme) => videoObjectJsonLd(filme)))
+  return itens.filter((item): item is Record<string, unknown> => Boolean(item))
 }
 
 /** lastmod do sitemap: data mais recente do painel ou do build. */

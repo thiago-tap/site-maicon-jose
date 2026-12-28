@@ -12,7 +12,7 @@ const mensagem = texto.trim()
   ativo && mensagem ? (
     <aside class="agenda-faixa" aria-label="Agenda">
       <div class="container">
-        <p class="agenda-faixa__texto revelar">{mensagem}</p>
+        <a class="agenda-faixa__texto revelar" href="/agenda">{mensagem}</a>
       </div>
     </aside>
   ) : null

@@ -39,6 +39,7 @@ export type FilmeVitrine = {
   publicadoEm?: string
   dataPublicacao?: string
   data?: string
+  duration?: string
   capa?: {
     url?: string
     arquivo?: string

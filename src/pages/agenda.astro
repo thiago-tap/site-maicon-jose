@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import Menu from '../components/Menu.astro'
 import AgendaMeses from '../components/AgendaMeses.astro'
 import Flutuantes from '../components/Flutuantes.astro'
+import Rodape from '../components/Rodape.astro'
 import { agendaTemMeses } from '../lib/agenda'
 import {
   breadcrumbJsonLd,
@@ -27,6 +28,10 @@ const whatsapp = linkWhatsapp(
 )
 const temAgenda = agendaTemMeses(dados.agenda)
 const email = emailDeContato(dados)
+const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim()
+const instagramUrl =
+  dados.contato?.instagram?.url?.trim() ||
+  (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
 const og = imagemSocial(dados)
 const titulo = 'Agenda e Orçamento — Mayck Filmes | Brasília-DF'
 const dadosEstruturados = [
@@ -99,27 +104,7 @@ const dadosEstruturados = [
     </section>
   </main>
 
-  <footer class="rodape">
-    <p class="rodape__marca">{marca}</p>
-    <div class="rodape__links">
-      <a href="/">Início</a>
-      <a href="/filmes">Filmes</a>
-      <a href="/agenda">Agenda</a>
-      <a href="/#contato">Contato</a>
-      {
-        email ? (
-          <a href={`mailto:${email}`} data-ga-local="rodape">
-            {email}
-          </a>
-        ) : null
-      }
-    </div>
-    <p class="rodape__credito">
-      Desenvolvido por:{' '}
-      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer" data-ga-local="rodape">Thiago Albuquerque</a>
-      {' · '}Estúdio Sites
-    </p>
-  </footer>
+  <Rodape marca={marca} instagramUrl={instagramUrl} email={email} />
 
   <Flutuantes whatsapp={whatsapp} />
 

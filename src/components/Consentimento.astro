@@ -23,7 +23,9 @@ const ativo = Boolean(gaId || gtmId)
       data-consentimento
       hidden
     >
-      <p id="consentimento-titulo" class="consentimento__rotulo">Privacidade</p>
+      <p id="consentimento-titulo" class="consentimento__rotulo">
+        <a href="/politica-de-privacidade">Privacidade</a>
+      </p>
       <p id="consentimento-texto" class="consentimento__texto">
         Usamos cookies de análise do Google para entender como o site é visitado. Eles só são ativados se você
         aceitar.
@@ -124,6 +126,16 @@ const ativo = Boolean(gaId || gtmId)
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ouro);
+  }
+
+  .consentimento__rotulo a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .consentimento__rotulo a:hover,
+  .consentimento__rotulo a:focus-visible {
+    color: var(--ouro-claro);
   }
 
   .consentimento__texto {
