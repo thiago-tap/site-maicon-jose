@@ -22,7 +22,6 @@ export default defineConfig({
   output: 'server',
   adapter: cloudflare({
     imageService: 'passthrough',
-    platformProxy: { enabled: false },
   }),
   // Template sem sessão/KV — evita binding SESSION no Worker.
   session: false,
