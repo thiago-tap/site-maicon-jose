@@ -255,6 +255,8 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
         ...fallback.identidade,
         cidade: dados.identidade?.cidade?.trim() || fallback.identidade?.cidade,
         uf: dados.identidade?.uf?.trim() || fallback.identidade?.uf,
+        ...(dados.identidade?.tituloSeo?.trim() ? { tituloSeo: dados.identidade.tituloSeo } : {}),
+        ...(dados.identidade?.descricao?.trim() ? { descricao: dados.identidade.descricao } : {}),
       }
     : { ...fallback.identidade, ...dados.identidade }
 

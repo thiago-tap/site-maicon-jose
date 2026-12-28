@@ -134,6 +134,17 @@ const sizes =
       contadorEl.textContent = `${indice + 1} / ${total}`
     }
 
+    function definirFundoInerte(ativo: boolean) {
+      for (const filho of document.body.children) {
+        if (!(filho instanceof HTMLElement) || filho === lightboxEl) continue
+        filho.toggleAttribute('inert', ativo)
+      }
+    }
+
+    function focaveisDoLightbox(): HTMLElement[] {
+      return [...lightboxEl.querySelectorAll<HTMLElement>('button:not([disabled])')]
+    }
+
     function abrir(botao: HTMLElement) {
       const i = Number(botao.dataset.indice)
       if (!Number.isFinite(i)) return
@@ -142,6 +153,7 @@ const sizes =
       if (lightboxEl.parentElement !== document.body) document.body.append(lightboxEl)
       lightboxEl.hidden = false
       document.body.classList.add('frames-aberto')
+      definirFundoInerte(true)
       const fecharBtn = lightboxEl.querySelector('.frames-lightbox__fechar')
       if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     }
@@ -149,6 +161,7 @@ const sizes =
     function fechar() {
       lightboxEl.hidden = true
       document.body.classList.remove('frames-aberto')
+      definirFundoInerte(false)
       imagemEl.removeAttribute('src')
       ultimoFoco?.focus()
       ultimoFoco = null
@@ -211,6 +224,18 @@ const sizes =
       if (evento.key === 'Escape') fechar()
       if (evento.key === 'ArrowLeft') mostrar(indice - 1)
       if (evento.key === 'ArrowRight') mostrar(indice + 1)
+      if (evento.key !== 'Tab') return
+      const lista = focaveisDoLightbox()
+      if (lista.length === 0) return
+      const primeiro = lista[0]
+      const ultimo = lista[lista.length - 1]
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault()
+        ultimo.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primeiro.focus()
+      }
     })
   }
 
