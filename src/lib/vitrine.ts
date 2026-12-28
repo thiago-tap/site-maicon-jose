@@ -3,16 +3,39 @@ import { fallback } from '../data/fallback'
 import { filmesFallback, type FilmeVitrine } from '../data/filmes'
 import type { AgendaVitrine } from './agenda'
 
+/** Derivado público gerado pelo painel (`fontesAoVivo`). */
+export type FonteAoVivo = {
+  src: string
+  srcset?: string
+  srcsetAvif?: string
+  width?: number
+  height?: number
+  type?: string
+}
+
 /** Foto pública da vitrine (derivados em `fontesAoVivo` ou URL https). */
 export type MidiaVitrine = {
   url?: string
   alt?: string
   largura?: number
   altura?: number
+  focoX?: number
+  focoY?: number
   fontesAoVivo?: {
-    base?: { src: string; width?: number; height?: number }
-    computador?: { src: string; width?: number; height?: number }
+    base?: FonteAoVivo
+    computador?: FonteAoVivo
   }
+}
+
+export type FotoMosaico = {
+  src: string
+  srcset?: string
+  srcsetAvif?: string
+  width: number
+  height: number
+  alt: string
+  focoX: number
+  focoY: number
 }
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug usado nesta landing. */
@@ -51,6 +74,11 @@ export type Vitrine = {
       desktop?: { youtubeId?: string; url?: string }
       mobile?: { youtubeId?: string; url?: string }
       capa?: MidiaVitrine
+    }
+    mosaico?: {
+      ativo?: boolean
+      titulo?: string
+      fotos?: Array<{ imagem?: MidiaVitrine }>
     }
   }
   sobre?: {
@@ -233,6 +261,7 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
     ? {
         ...fallback.inicio,
         bannerVideo: dados.inicio?.bannerVideo || fallback.inicio?.bannerVideo,
+        mosaico: dados.inicio?.mosaico || fallback.inicio?.mosaico,
       }
     : { ...fallback.inicio, ...dados.inicio }
 
@@ -368,4 +397,49 @@ export function urlRetratoSobre(dados: Vitrine): string | undefined {
     urlMidiaVitrine(dados.fotos?.['sobre-retrato']?.imagem) ||
     urlMidiaVitrine(dados.marca?.monograma)
   )
+}
+
+function urlHttpsPublica(valor?: string): string | undefined {
+  const url = valor?.trim()
+  if (!url || url === '.' || !url.startsWith('https://')) return undefined
+  if (url.includes('/api/midia/file/')) return undefined
+  return url
+}
+
+function percentualFoco(valor: number | undefined): number {
+  if (!Number.isFinite(valor)) return 50
+  return Math.min(100, Math.max(0, valor as number))
+}
+
+/** Foto do mosaico: `fontesAoVivo.base` (AVIF/WebP) ou URL https absoluta. */
+export function fotoDoMosaico(item?: { imagem?: MidiaVitrine }): FotoMosaico | undefined {
+  const imagem = item?.imagem
+  if (!imagem) return undefined
+
+  const base = imagem.fontesAoVivo?.base
+  const src = urlHttpsPublica(base?.src) || urlHttpsPublica(imagem.url)
+  if (!src) return undefined
+
+  return {
+    src,
+    srcset: base?.srcset?.trim() || undefined,
+    srcsetAvif: base?.srcsetAvif?.trim() || undefined,
+    width: base?.width || imagem.largura || 1440,
+    height: base?.height || imagem.altura || 1080,
+    alt: imagem.alt?.trim() || 'Cena de casamento registrada pela Mayck Filmes',
+    focoX: percentualFoco(imagem.focoX),
+    focoY: percentualFoco(imagem.focoY),
+  }
+}
+
+/** Mosaico ativo da home. Sem fotos usáveis, a seção some. */
+export function mosaicoDaHome(dados: Vitrine): { titulo?: string; fotos: FotoMosaico[] } | undefined {
+  const mosaico = dados.inicio?.mosaico
+  if (!mosaico?.ativo) return undefined
+  const fotos = (mosaico.fotos || [])
+    .map((item) => fotoDoMosaico(item))
+    .filter((foto): foto is FotoMosaico => Boolean(foto))
+  if (!fotos.length) return undefined
+  const titulo = mosaico.titulo?.trim()
+  return { titulo: titulo || undefined, fotos }
 }
