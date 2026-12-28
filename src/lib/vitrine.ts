@@ -78,6 +78,7 @@ export type Vitrine = {
     mosaico?: {
       ativo?: boolean
       titulo?: string
+      subtitulo?: string
       fotos?: Array<{ imagem?: MidiaVitrine }>
     }
   }
@@ -432,14 +433,23 @@ export function fotoDoMosaico(item?: { imagem?: MidiaVitrine }): FotoMosaico | u
   }
 }
 
+const TITULO_MOSAICO_PADRAO = 'Frames eternos'
+const SUBTITULO_MOSAICO_PADRAO =
+  'Recortes reais dos nossos filmes de casamento — luz natural, cor de cinema e a emoção de cada instante congelada no tempo.'
+
 /** Mosaico ativo da home. Sem fotos usáveis, a seção some. */
-export function mosaicoDaHome(dados: Vitrine): { titulo?: string; fotos: FotoMosaico[] } | undefined {
+export function mosaicoDaHome(
+  dados: Vitrine,
+): { titulo: string; subtitulo: string; fotos: FotoMosaico[] } | undefined {
   const mosaico = dados.inicio?.mosaico
   if (!mosaico?.ativo) return undefined
   const fotos = (mosaico.fotos || [])
     .map((item) => fotoDoMosaico(item))
     .filter((foto): foto is FotoMosaico => Boolean(foto))
   if (!fotos.length) return undefined
-  const titulo = mosaico.titulo?.trim()
-  return { titulo: titulo || undefined, fotos }
+  return {
+    titulo: mosaico.titulo?.trim() || TITULO_MOSAICO_PADRAO,
+    subtitulo: mosaico.subtitulo?.trim() || SUBTITULO_MOSAICO_PADRAO,
+    fotos,
+  }
 }
