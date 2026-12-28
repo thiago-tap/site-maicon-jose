@@ -5,6 +5,7 @@ import FilmesCinema from '../components/FilmesCinema.astro'
 import FilmesVerticais from '../components/FilmesVerticais.astro'
 import Diferenciais from '../components/Diferenciais.astro'
 import AgendaFaixa from '../components/AgendaFaixa.astro'
+import FramesEditoriais from '../components/FramesEditoriais.astro'
 import Processo from '../components/Processo.astro'
 import Faq from '../components/Faq.astro'
 import FormularioContato from '../components/FormularioContato.astro'
@@ -50,6 +51,7 @@ const descricao =
   'O seu casamento contado com a emoção e a estética de um filme de cinema. Filmes clássicos, sensíveis e atemporais em Brasília e em qualquer destino.'
 const cidade = [dados.identidade?.cidade, dados.identidade?.uf].filter(Boolean).join(' / ')
 const sobreTitulo = dados.sobre?.titulo?.trim() || 'Sobre o Mayck'
+const sobreSubtitulo = dados.sobre?.subtitulo?.trim() || ''
 const sobreTexto =
   [dados.sobre?.corpo, dados.sobre?.apresentacao, dados.sobre?.resumo]
     .map((texto) => texto?.replace(/\r\n/g, '\n').trim())
@@ -156,6 +158,8 @@ const dadosEstruturados = [
 
     <AgendaFaixa ativo={dados.agenda?.ativo} texto={dados.agenda?.texto} />
 
+    <FramesEditoriais dados={dados} />
+
     <FilmesCinema filmes={filmes} slugTenant={slugTenant} />
     <FilmesVerticais filmes={filmes} slugTenant={slugTenant} />
     <Diferenciais itens={diferenciais} />
@@ -181,12 +185,15 @@ const dadosEstruturados = [
         <div class="sobre__texto">
           <p class="rotulo revelar">Sobre</p>
           <h2 class="titulo-secao revelar">{sobreTitulo}</h2>
+          {sobreSubtitulo ? <p class="sobre__subtitulo revelar">{sobreSubtitulo}</p> : null}
           <div class="sobre__accent revelar"></div>
-          {
-            paragrafosSobre.map((paragrafo) => (
-              <p class="revelar">{paragrafo}</p>
-            ))
-          }
+          <div class="sobre__corpo">
+            {
+              paragrafosSobre.map((paragrafo) => (
+                <p class="revelar">{paragrafo}</p>
+              ))
+            }
+          </div>
           {sobreEstilo ? <p class="sobre__estilo revelar">{sobreEstilo}</p> : null}
           {
             numeros.length > 0 ? (

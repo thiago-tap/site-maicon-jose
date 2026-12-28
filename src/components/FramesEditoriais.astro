@@ -1,0 +1,51 @@
+---
+import { mosaicoDaHome, type Vitrine } from '../lib/vitrine'
+
+type Props = {
+  dados: Vitrine
+}
+
+const { dados } = Astro.props
+const mosaico = mosaicoDaHome(dados)
+const quantidade = mosaico?.fotos.length ?? 0
+const layout = quantidade >= 5 ? 'muitas' : String(quantidade)
+const sizes =
+  quantidade <= 1
+    ? '(max-width: 48rem) 100vw, 42rem'
+    : quantidade === 2
+      ? '(max-width: 40rem) 100vw, 50vw'
+      : quantidade === 4
+        ? '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw'
+        : '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 33vw'
+---
+
+{
+  mosaico ? (
+    <section class="frames" aria-label={mosaico.titulo || 'Cenas de casamento'}>
+      <div class="container">
+        {mosaico.titulo ? <p class="rotulo frames__titulo revelar">{mosaico.titulo}</p> : null}
+        <div class="frames__grade" data-qtd={layout}>
+          {mosaico.fotos.map((foto, i) => (
+            <figure class={`frames__quadro revelar revelar--${Math.min(i, 3)}`}>
+              <picture>
+                {foto.srcsetAvif ? (
+                  <source type="image/avif" srcset={foto.srcsetAvif} sizes={sizes} />
+                ) : null}
+                {foto.srcset ? <source type="image/webp" srcset={foto.srcset} sizes={sizes} /> : null}
+                <img
+                  src={foto.src}
+                  alt={foto.alt}
+                  width={foto.width}
+                  height={foto.height}
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-position: ${foto.focoX}% ${foto.focoY}%`}
+                />
+              </picture>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  ) : null
+}
