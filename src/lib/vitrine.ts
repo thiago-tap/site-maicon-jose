@@ -237,9 +237,11 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
     : { ...fallback.inicio, ...dados.inicio }
 
   const corpoPreenchido = dados.sobre?.corpo?.trim()
+  const subtituloPreenchido = dados.sobre?.subtitulo?.trim()
   const sobre = seedFoto
     ? {
         ...fallback.sobre,
+        ...(subtituloPreenchido ? { subtitulo: dados.sobre?.subtitulo } : {}),
         ...(corpoPreenchido ? { corpo: dados.sobre?.corpo } : {}),
         numeros: dados.sobre?.numeros?.length ? dados.sobre.numeros : fallback.sobre?.numeros,
       }

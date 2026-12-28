@@ -2010,7 +2010,6 @@ html.js .flutuante-topo:not([data-visivel]) {
 .faq,
 .contato,
 .agenda-faixa,
-.frames,
 .arquivo-masonry {
   content-visibility: auto;
   contain-intrinsic-size: 1px 720px;
