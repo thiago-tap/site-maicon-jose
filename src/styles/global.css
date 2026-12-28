@@ -536,7 +536,6 @@ body.frames-aberto .consentimento {
   padding: 1.25rem;
   overflow: hidden;
   overscroll-behavior: none;
-  touch-action: pan-y;
 }
 
 .frames-lightbox__fundo {
@@ -606,11 +605,11 @@ body.frames-aberto .consentimento {
 }
 
 .frames-lightbox__nav--ant {
-  left: 0.35rem;
+  left: 0.5rem;
 }
 
 .frames-lightbox__nav--prox {
-  right: 0.35rem;
+  right: 0.5rem;
 }
 
 .frames-lightbox__contador {
@@ -619,16 +618,6 @@ body.frames-aberto .consentimento {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--cinza-claro);
-}
-
-@media (width >= 48rem) {
-  .frames-lightbox__nav--ant {
-    left: -3.1rem;
-  }
-
-  .frames-lightbox__nav--prox {
-    right: -3.1rem;
-  }
 }
 
 /* —— Filmes —— */
