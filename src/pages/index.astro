@@ -94,7 +94,7 @@ const dadosEstruturados = [
   dadosNegocioJsonLd(dados, `${urlDoSite()}/`),
   faqJsonLd(faq.map((f) => ({ pergunta: f.pergunta, resposta: f.resposta }))),
   breadcrumbJsonLd([{ nome: 'Início', caminho: '/' }]),
-  ...(await videosJsonLd(filmes, dados.geradoEm)),
+  ...videosJsonLd(filmes),
 ]
 ---
 

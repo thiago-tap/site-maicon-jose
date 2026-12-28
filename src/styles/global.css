@@ -226,6 +226,23 @@ body.menu-aberto {
   overflow: hidden;
 }
 
+@media (width < 56rem) {
+  html:not(.js) .nav__abrir {
+    display: none;
+  }
+
+  html:not(.js) .nav__links {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0.5rem var(--pad) 1rem;
+    background: rgba(7, 7, 9, 0.97);
+  }
+}
+
 .nav__links a {
   font-size: 0.72rem;
   font-weight: 500;

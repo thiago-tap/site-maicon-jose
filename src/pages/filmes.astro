@@ -47,7 +47,7 @@ const dadosEstruturados = [
     { nome: 'Início', caminho: '/' },
     { nome: 'Filmes', caminho: '/filmes' },
   ]),
-  ...(await videosJsonLd(filmes, dados.geradoEm)),
+  ...videosJsonLd(filmes),
 ]
 ---
 

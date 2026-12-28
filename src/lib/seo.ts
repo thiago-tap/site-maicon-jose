@@ -151,106 +151,10 @@ function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {
   )
 }
 
-const MESES_EN: Record<string, string> = {
-  jan: '01',
-  feb: '02',
-  mar: '03',
-  apr: '04',
-  may: '05',
-  jun: '06',
-  jul: '07',
-  aug: '08',
-  sep: '09',
-  oct: '10',
-  nov: '11',
-  dec: '12',
-}
-
-function dataInglesParaIso(texto: string): string | undefined {
-  const partes = texto.trim().match(/^([A-Za-z]{3,9})\s+(\d{1,2}),\s+(\d{4})$/)
-  if (!partes) return undefined
-  const mes = MESES_EN[partes[1].slice(0, 3).toLowerCase()]
-  if (!mes) return undefined
-  return `${partes[3]}-${mes}-${partes[2].padStart(2, '0')}`
-}
-
-const cacheYoutube = new Map<string, { uploadDate?: string; duration?: string }>()
-
-/** Datas e durações lidas nas páginas públicas dos trailers em 28/12/2026, quando o player do YouTube não responde. */
+/** Datas e durações conferidas nas páginas públicas dos trailers em 28/12/2026. */
 const METADADOS_CONHECIDOS: Record<string, { uploadDate: string; duration: string }> = {
   YlAOIQvs1sg: { uploadDate: '2026-11-05', duration: 'PT1M24S' },
   '1lf1Nv_BBuU': { uploadDate: '2026-11-05', duration: 'PT2M3S' },
-}
-
-function segundosParaIso(valor: string | undefined): string | undefined {
-  const total = Number(valor)
-  if (!Number.isFinite(total) || total <= 0) return undefined
-  const horas = Math.floor(total / 3600)
-  const minutos = Math.floor((total % 3600) / 60)
-  const segundos = total % 60
-  return `PT${horas ? `${horas}H` : ''}${minutos ? `${minutos}M` : ''}${segundos ? `${segundos}S` : ''}`
-}
-
-function playerDoYoutube(html: string): { lengthSeconds?: string; publishDate?: string } | undefined {
-  const marca = 'ytInitialPlayerResponse = '
-  const inicio = html.indexOf(marca)
-  if (inicio < 0) return undefined
-  const jsonInicio = inicio + marca.length
-  let profundidade = 0
-  for (let i = jsonInicio; i < html.length; i++) {
-    const caractere = html[i]
-    if (caractere === '{') profundidade++
-    else if (caractere === '}') {
-      profundidade--
-      if (profundidade === 0) {
-        try {
-          const dados = JSON.parse(html.slice(jsonInicio, i + 1)) as {
-            videoDetails?: { lengthSeconds?: string }
-            microformat?: { playerMicroformatRenderer?: { publishDate?: string; uploadDate?: string } }
-          }
-          return {
-            lengthSeconds: dados.videoDetails?.lengthSeconds,
-            publishDate:
-              dados.microformat?.playerMicroformatRenderer?.uploadDate ||
-              dados.microformat?.playerMicroformatRenderer?.publishDate,
-          }
-        } catch {
-          return undefined
-        }
-      }
-    }
-  }
-  return undefined
-}
-
-async function metadadosDoYoutube(youtubeId: string): Promise<{ uploadDate?: string; duration?: string }> {
-  const cached = cacheYoutube.get(youtubeId)
-  if (cached) return cached
-  const conhecido = METADADOS_CONHECIDOS[youtubeId]
-  try {
-    const resposta = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`, {
-      headers: {
-        'Accept-Language': 'en',
-        'User-Agent': 'Mozilla/5.0',
-      },
-      signal: AbortSignal.timeout(4000),
-    })
-    if (!resposta.ok) return conhecido || {}
-    const html = await resposta.text()
-    const player = playerDoYoutube(html)
-    const publicadoHtml = html.match(/"publishDate":\{"simpleText":"([^"]+)"/)?.[1]
-    const meta = {
-      uploadDate:
-        diaIso(player?.publishDate) ||
-        (publicadoHtml ? dataInglesParaIso(publicadoHtml) : undefined) ||
-        conhecido?.uploadDate,
-      duration: segundosParaIso(player?.lengthSeconds) || conhecido?.duration,
-    }
-    cacheYoutube.set(youtubeId, meta)
-    return meta
-  } catch {
-    return conhecido || {}
-  }
 }
 
 function descricaoDoFilme(filme: FilmeVitrine): string {
@@ -267,11 +171,8 @@ function thumbnailDoFilme(filme: FilmeVitrine): string | undefined {
   return capaDoFilme(filme)?.src
 }
 
-/** VideoObject por filme. `uploadDate` sempre sai em ISO 8601. */
-export async function videoObjectJsonLd(
-  filme: FilmeVitrine,
-  fallbackData?: string,
-): Promise<Record<string, unknown> | null> {
+/** VideoObject por filme. `uploadDate` sai só com data verificada do painel ou do vídeo. */
+export function videoObjectJsonLd(filme: FilmeVitrine): Record<string, unknown> | null {
   const nome = filme.titulo?.trim()
   if (!nome) return null
 
@@ -279,11 +180,11 @@ export async function videoObjectJsonLd(
   const contentUrl = filme.url?.trim() || (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : undefined)
   const embedUrl = youtubeId ? `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}` : undefined
   const thumbnailUrl = thumbnailDoFilme(filme)
-  const doPainel = dataDeUploadDoFilme(filme)
-  const doYoutube = youtubeId ? await metadadosDoYoutube(youtubeId) : {}
-  const uploadDate = doPainel || doYoutube.uploadDate || diaIso(fallbackData) || new Date().toISOString().slice(0, 10)
-  const duration = doYoutube.duration
+  const conhecido = youtubeId ? METADADOS_CONHECIDOS[youtubeId] : undefined
+  const uploadDate = dataDeUploadDoFilme(filme) || conhecido?.uploadDate
+  const duration = conhecido?.duration
   const descricao = descricaoDoFilme(filme)
+  if (!uploadDate) return null
 
   return {
     '@type': 'VideoObject',
@@ -297,12 +198,8 @@ export async function videoObjectJsonLd(
   }
 }
 
-export async function videosJsonLd(
-  filmes: FilmeVitrine[] | undefined,
-  fallbackData?: string,
-): Promise<Array<Record<string, unknown>>> {
-  const itens = await Promise.all((filmes || []).map((filme) => videoObjectJsonLd(filme, fallbackData)))
-  return itens.filter((item): item is Record<string, unknown> => Boolean(item))
+export function videosJsonLd(filmes: FilmeVitrine[] | undefined): Array<Record<string, unknown>> {
+  return (filmes || []).map(videoObjectJsonLd).filter((item): item is Record<string, unknown> => Boolean(item))
 }
 
 /** lastmod do sitemap: data mais recente do painel ou do build. */

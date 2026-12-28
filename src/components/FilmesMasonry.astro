@@ -134,8 +134,8 @@ const temFiltros = tipos.length > 1
       rel: '0',
       modestbranding: '1',
       iv_load_policy: '3',
-      controls: '0',
-      disablekb: '1',
+      controls: '1',
+      disablekb: '0',
       cc_load_policy: '0',
       fs: '1',
     })
@@ -200,7 +200,7 @@ const temFiltros = tipos.length > 1
         'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
       iframe.allowFullscreen = true
       iframe.referrerPolicy = 'strict-origin-when-cross-origin'
-      iframe.tabIndex = -1
+      iframe.tabIndex = 0
       iframe.addEventListener('error', () => {
         erroNode.hidden = false
       })

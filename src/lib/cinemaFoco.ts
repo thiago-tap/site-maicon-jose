@@ -1,5 +1,5 @@
 export function focaveisDoModal(raiz: HTMLElement): HTMLElement[] {
-  return [...raiz.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((el) => {
+  return [...raiz.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), iframe')].filter((el) => {
     if (el.closest('[hidden]')) return false
     return true
   })
