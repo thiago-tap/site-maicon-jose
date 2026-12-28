@@ -1,0 +1,95 @@
+---
+/**
+ * Eventos GA4 de conversão. O helper só chama gtag se a função existir;
+ * o Consent Mode (TagsGoogle / Consentimento) continua no controle do armazenamento.
+ */
+---
+
+<script>
+  import { paginaAtual, rastrear } from '../lib/rastreamento'
+
+  function localDoAlvo(alvo: Element | null): string | undefined {
+    if (!(alvo instanceof Element)) return undefined
+    const marcado = alvo.closest<HTMLElement>('[data-ga-local]')
+    const local = marcado?.dataset.gaLocal?.trim()
+    return local || undefined
+  }
+
+  function hrefDe(alvo: Element | null): string {
+    if (!(alvo instanceof Element)) return ''
+    const link = alvo.closest('a')
+    return link?.href || ''
+  }
+
+  function ehWhatsapp(href: string): boolean {
+    return /(?:wa\.me|api\.whatsapp\.com|whatsapp\.com\/send)/i.test(href)
+  }
+
+  function ehInstagram(href: string): boolean {
+    return /instagram\.com/i.test(href)
+  }
+
+  function ehYoutube(href: string): boolean {
+    return /(?:youtube\.com|youtu\.be)/i.test(href)
+  }
+
+  function ehEmail(href: string): boolean {
+    return href.toLowerCase().startsWith('mailto:')
+  }
+
+  document.addEventListener(
+    'click',
+    (evento) => {
+      const alvo = evento.target
+      if (!(alvo instanceof Element)) return
+
+      const filme = alvo.closest<HTMLElement>('[data-filme-abrir]')
+      if (filme) {
+        const videoTitulo = filme.dataset.titulo?.trim()
+        rastrear('play_video', {
+          ...(videoTitulo ? { video_titulo: videoTitulo } : {}),
+          pagina: paginaAtual(),
+        })
+        return
+      }
+
+      const href = hrefDe(alvo)
+      if (!href) return
+
+      const local = localDoAlvo(alvo)
+      const pagina = paginaAtual()
+
+      if (ehWhatsapp(href)) {
+        rastrear('clique_whatsapp', {
+          ...(local ? { local } : {}),
+          pagina,
+        })
+        return
+      }
+
+      if (ehInstagram(href)) {
+        rastrear('clique_instagram', {
+          ...(local ? { local } : {}),
+          pagina,
+        })
+        return
+      }
+
+      if (ehYoutube(href)) {
+        rastrear('clique_youtube', {
+          ...(local ? { local } : {}),
+          pagina,
+        })
+        return
+      }
+
+      if (ehEmail(href)) {
+        rastrear('clique_email', {
+          ...(local ? { local } : {}),
+          pagina,
+        })
+      }
+    },
+    true,
+  )
+</script>

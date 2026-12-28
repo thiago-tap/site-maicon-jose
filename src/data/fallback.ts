@@ -234,7 +234,7 @@ export const fallback: Vitrine = {
       usuario: 'ohmayck',
       url: 'https://www.instagram.com/ohmayck/',
     },
-    email: 'mayconjose76@gmail.com',
+    email: 'contato@mayck.com.br',
     youtube: {
       url: 'https://www.youtube.com/channel/UCxhpRLerYKeVUiKUzfP354g',
       rotulo: 'Mayck Filmes',

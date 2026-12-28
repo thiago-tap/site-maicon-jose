@@ -7,11 +7,17 @@ import type { AgendaVitrine } from './agenda'
 export type MidiaVitrine = {
   url?: string
   alt?: string
-  fontesAoVivo?: { base?: { src: string }; computador?: { src: string } }
+  largura?: number
+  altura?: number
+  fontesAoVivo?: {
+    base?: { src: string; width?: number; height?: number }
+    computador?: { src: string; width?: number; height?: number }
+  }
 }
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug usado nesta landing. */
 export type Vitrine = {
+  geradoEm?: string
   tenant?: { slug?: string; nome?: string; url?: string }
   identidade?: {
     /** Contrato da vitrine (painel). */
@@ -272,10 +278,16 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
         ),
       },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
-      email: dados.contato?.email || fallback.contato?.email,
+      email: dados.contato?.email?.trim() || undefined,
       youtube: { ...fallback.contato?.youtube, ...dados.contato?.youtube },
     },
   }
+}
+
+/** E-mail institucional do painel (ou fallback). Vazio = não renderizar. */
+export function emailDeContato(vitrine: Vitrine): string | undefined {
+  const email = vitrine.contato?.email?.trim()
+  return email || undefined
 }
 
 export function linkWhatsapp(vitrine: Vitrine, mensagemExtra?: string): string | null {

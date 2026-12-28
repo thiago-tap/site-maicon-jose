@@ -34,6 +34,11 @@ export type FilmeVitrine = {
   casal?: string
   local?: string
   ano?: number
+  descricao?: string
+  uploadDate?: string
+  publicadoEm?: string
+  dataPublicacao?: string
+  data?: string
   capa?: {
     url?: string
     arquivo?: string

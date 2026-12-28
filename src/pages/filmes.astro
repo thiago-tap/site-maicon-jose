@@ -8,10 +8,12 @@ import { filmesFallback, tiposFiltraveis } from '../data/filmes'
 import {
   breadcrumbJsonLd,
   dadosNegocioJsonLd,
+  dimensoesImagemSocial,
   imagemSocial,
   urlDoSite,
+  videosJsonLd,
 } from '../lib/seo'
-import { buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
+import { buscarVitrine, emailDeContato, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
@@ -19,7 +21,8 @@ const especialidade =
   dados.inicio?.especialidade?.trim() ||
   dados.identidade?.especialidade?.trim() ||
   'Filmmaker de casamentos'
-const descricao = `Filmes de casamento cinematográficos de ${marca} em Brasília-DF — teasers, pré-wedding, civil e verticais. Assista e consulte a data.`
+const descricao =
+  'Assista aos filmes de casamento da Mayck Filmes. Histórias reais registradas com sensibilidade, som e estética de cinema em Brasília-DF.'
 const filmes = dados.filmes?.length ? dados.filmes : filmesFallback
 const slugTenant = dados.tenant?.slug?.trim() || 'maicon-jose'
 const whatsapp = linkWhatsapp(
@@ -30,24 +33,28 @@ const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').tr
 const instagramUrl =
   dados.contato?.instagram?.url?.trim() ||
   (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const email = emailDeContato(dados)
 const temFiltros = tiposFiltraveis(filmes).length > 1
 const leadArquivo = temFiltros
   ? 'O olhar completo — filtre e assista. O fechamento continua pelo WhatsApp.'
   : 'O olhar completo — assista. O fechamento continua pelo WhatsApp.'
-const titulo = `Filmes de casamento — ${marca} | Brasília-DF`
+const titulo = 'Filmes de Casamento — Mayck Filmes | Brasília-DF'
+const og = imagemSocial(dados)
 const dadosEstruturados = [
   dadosNegocioJsonLd(dados, `${urlDoSite()}/filmes`),
   breadcrumbJsonLd([
     { nome: 'Início', caminho: '/' },
     { nome: 'Filmes', caminho: '/filmes' },
   ]),
+  ...videosJsonLd(filmes),
 ]
 ---
 
 <Base
   titulo={titulo}
   descricao={descricao}
-  imagemOg={imagemSocial(dados)}
+  imagemOg={og}
+  imagemOgDimensoes={dimensoesImagemSocial(dados, og)}
   caminhoCanonico="/filmes"
   dadosEstruturados={dadosEstruturados}
   marcaSite={marca}
@@ -78,7 +85,7 @@ const dadosEstruturados = [
         <div class="cta-final__acoes revelar">
           {
             whatsapp ? (
-              <a class="btn btn--wa" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <a class="btn btn--wa" href={whatsapp} target="_blank" rel="noopener noreferrer" data-ga-local="filmes">
                 Falar no WhatsApp
               </a>
             ) : (
@@ -102,15 +109,22 @@ const dadosEstruturados = [
       <a href="/#contato">Contato</a>
       {
         instagramUrl ? (
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-ga-local="rodape">
             Instagram
+          </a>
+        ) : null
+      }
+      {
+        email ? (
+          <a href={`mailto:${email}`} data-ga-local="rodape">
+            {email}
           </a>
         ) : null
       }
     </div>
     <p class="rodape__credito">
       Desenvolvido por:{' '}
-      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer"
+      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer" data-ga-local="rodape"
         >Thiago Albuquerque</a
       >
       {' · '}Estúdio Sites

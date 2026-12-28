@@ -1,14 +1,20 @@
 import type { APIRoute } from 'astro'
-import { urlDoSite } from '../lib/seo'
+import { lastmodDoSitemap, urlDoSite } from '../lib/seo'
+import { buscarVitrine } from '../lib/vitrine'
 
 export const prerender = false
 
 const paginas = ['/', '/filmes', '/agenda']
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
+  const dados = await buscarVitrine()
   const base = urlDoSite()
+  const lastmod = lastmodDoSitemap(dados)
   const urls = paginas
-    .map((caminho) => `  <url>\n    <loc>${base}${caminho}</loc>\n  </url>`)
+    .map(
+      (caminho) =>
+        `  <url>\n    <loc>${base}${caminho}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+    )
     .join('\n')
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -1,8 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { capaDoFilme, type FilmeVitrine } from '../data/filmes'
+import { ORIGEM_CANONICA_PADRAO } from './redirecionamento'
 import type { Vitrine } from './vitrine'
 
-/** URL pública padrão do Worker (até domínio próprio). */
-export const SITE_PUBLICO_PADRAO = 'https://site-maicon-jose.catiteo.workers.dev'
+/** URL pública padrão (domínio próprio). */
+export const SITE_PUBLICO_PADRAO = ORIGEM_CANONICA_PADRAO
 
 const origemDaRequisicao = new AsyncLocalStorage<string>()
 
@@ -29,7 +31,7 @@ function urlConfigurada(): string {
 
 /**
  * Domínio que o Google deve indexar: `tenant.url` do painel, senão `SITE_PUBLIC_URL`,
- * senão o host deste pedido, senão o Worker.
+ * senão o host deste pedido, senão o domínio padrão.
  */
 export function urlCanonica(dados?: { tenant?: { url?: string } }, origemDoPedido?: string): string {
   return origemDe(dados?.tenant?.url) || urlPublicaConfigurada() || origemDe(origemDoPedido) || SITE_PUBLICO_PADRAO
@@ -82,24 +84,123 @@ export function tituloSeoDaVitrine(dados: Vitrine): string {
   return truncarMeta(montado, 70) || TITULO_SEO_PADRAO
 }
 
-/** Imagem de compartilhamento: OG do painel → capa do destaque → thumb YouTube. */
-export function imagemSocial(dados: Vitrine): string | undefined {
+export const OG_IMAGE_CAMINHO = '/og-image.jpg'
+export const OG_IMAGE_LARGURA = 1200
+export const OG_IMAGE_ALTURA = 630
+
+function imagemSocialDoPainel(dados: Vitrine): string | undefined {
   const social =
     dados.marca?.imagemSocial?.fontesAoVivo?.computador?.src ||
     dados.marca?.imagemSocial?.fontesAoVivo?.base?.src ||
     (dados.marca?.imagemSocial?.url?.startsWith('https://') ? dados.marca.imagemSocial.url : undefined)
-  if (social) return social
+  return social || undefined
+}
 
-  const filmes = dados.filmes || []
-  const destaque = filmes.find((f) => f.destaque) || filmes[0]
-  if (!destaque) return undefined
-  const aoVivo =
-    destaque.capa?.fontesAoVivo?.computador?.src || destaque.capa?.fontesAoVivo?.base?.src
-  if (aoVivo?.startsWith('https://')) return aoVivo
-  if (destaque.youtubeId) {
-    return `https://i.ytimg.com/vi/${encodeURIComponent(destaque.youtubeId)}/maxresdefault.jpg`
+/** Imagem de compartilhamento: OG dedicada do painel, senão a arte padrão com a logo. */
+export function imagemSocial(dados: Vitrine): string {
+  return imagemSocialDoPainel(dados) || absoluto(OG_IMAGE_CAMINHO)
+}
+
+export type DimensoesImagem = { largura: number; altura: number }
+
+function dimensoesConhecidas(url: string, dados: Vitrine): DimensoesImagem | undefined {
+  const social = dados.marca?.imagemSocial
+  const candidatos = [social?.fontesAoVivo?.computador, social?.fontesAoVivo?.base]
+  for (const fonte of candidatos) {
+    if (fonte?.src === url && fonte.width && fonte.height) {
+      return { largura: fonte.width, altura: fonte.height }
+    }
+  }
+  if (social?.url === url && social.largura && social.altura) {
+    return { largura: social.largura, altura: social.altura }
+  }
+
+  if (/\/og-image\.jpe?g(?:$|\?)/i.test(url)) {
+    return { largura: OG_IMAGE_LARGURA, altura: OG_IMAGE_ALTURA }
   }
   return undefined
+}
+
+/** Dimensões OG quando o painel informa largura/altura ou a arte padrão é usada. */
+export function dimensoesImagemSocial(dados: Vitrine, url = imagemSocial(dados)): DimensoesImagem | undefined {
+  if (!url) return undefined
+  return dimensoesConhecidas(url, dados)
+}
+
+export function tipoImagemSocial(url: string): string {
+  if (/\.png(?:$|\?)/i.test(url)) return 'image/png'
+  if (/\.webp(?:$|\?)/i.test(url)) return 'image/webp'
+  if (/\.gif(?:$|\?)/i.test(url)) return 'image/gif'
+  return 'image/jpeg'
+}
+
+function diaIso(valor: string | number | undefined | null): string | undefined {
+  if (valor == null) return undefined
+  const texto = String(valor).trim()
+  if (!texto) return undefined
+  const dia = texto.slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : undefined
+}
+
+function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {
+  return (
+    diaIso(filme.uploadDate) ||
+    diaIso(filme.publicadoEm) ||
+    diaIso(filme.dataPublicacao) ||
+    diaIso(filme.data)
+  )
+}
+
+function descricaoDoFilme(filme: FilmeVitrine): string {
+  const propria = filme.descricao?.trim()
+  if (propria) return propria
+  const meta = [filme.casal?.trim(), filme.local?.trim()].filter(Boolean).join(' · ')
+  return meta ? `${filme.titulo} — ${meta}` : filme.titulo
+}
+
+function thumbnailDoFilme(filme: FilmeVitrine): string | undefined {
+  if (filme.youtubeId) {
+    return `https://i.ytimg.com/vi/${encodeURIComponent(filme.youtubeId)}/maxresdefault.jpg`
+  }
+  return capaDoFilme(filme)?.src
+}
+
+/** VideoObject por filme. Omite campos ausentes — sem datas inventadas. */
+export function videoObjectJsonLd(filme: FilmeVitrine): Record<string, unknown> | null {
+  const nome = filme.titulo?.trim()
+  if (!nome) return null
+
+  const youtubeId = filme.youtubeId?.trim()
+  const contentUrl = filme.url?.trim() || (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : undefined)
+  const embedUrl = youtubeId ? `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}` : undefined
+  const thumbnailUrl = thumbnailDoFilme(filme)
+  const uploadDate = dataDeUploadDoFilme(filme)
+  const descricao = descricaoDoFilme(filme)
+
+  return {
+    '@type': 'VideoObject',
+    name: nome,
+    description: descricao,
+    ...(thumbnailUrl ? { thumbnailUrl } : {}),
+    ...(embedUrl ? { embedUrl } : {}),
+    ...(contentUrl ? { contentUrl } : {}),
+    ...(uploadDate ? { uploadDate } : {}),
+  }
+}
+
+export function videosJsonLd(filmes: FilmeVitrine[] | undefined): Array<Record<string, unknown>> {
+  return (filmes || []).map(videoObjectJsonLd).filter((item): item is Record<string, unknown> => Boolean(item))
+}
+
+/** lastmod do sitemap: data mais recente do painel ou do build. */
+export function lastmodDoSitemap(dados: Vitrine): string {
+  const datas = [
+    diaIso(dados.geradoEm),
+    ...(dados.filmes || []).map(dataDeUploadDoFilme),
+    diaIso(typeof import.meta.env.SITE_BUILD_DATE === 'string' ? import.meta.env.SITE_BUILD_DATE : undefined),
+  ].filter((dia): dia is string => Boolean(dia))
+  datas.sort()
+  return datas.at(-1) || new Date().toISOString().slice(0, 10)
 }
 
 export function dadosNegocioJsonLd(dados: Vitrine, paginaUrl: string) {

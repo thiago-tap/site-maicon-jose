@@ -1755,6 +1755,21 @@ body.cinema-aberto {
   justify-content: center;
 }
 
+.cta-final__email {
+  margin: 1.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--cinza);
+}
+
+.cta-final__email a {
+  color: var(--cinza-claro);
+  text-underline-offset: 0.18em;
+}
+
+.cta-final__email a:hover {
+  color: var(--ouro-claro);
+}
+
 /* —— Rodapé —— */
 .rodape {
   padding: 2.5rem var(--pad) 2rem;
@@ -1784,6 +1799,11 @@ body.cinema-aberto {
   text-transform: uppercase;
   text-decoration: none;
   color: var(--cinza);
+}
+
+.rodape__links a[href^='mailto:'] {
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
 .rodape__links a:hover {
