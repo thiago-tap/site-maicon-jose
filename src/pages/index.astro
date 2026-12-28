@@ -15,16 +15,17 @@ import { agendaTemMeses } from '../lib/agenda'
 import { filmesFallback } from '../data/filmes'
 import { iniciais } from '../lib/format'
 import {
-  DESCRICAO_SEO_PADRAO,
   breadcrumbJsonLd,
   dadosNegocioJsonLd,
+  dimensoesImagemSocial,
   faqJsonLd,
   imagemSocial,
-  tituloSeoDaVitrine,
   urlDoSite,
+  videosJsonLd,
 } from '../lib/seo'
 import {
   buscarVitrine,
+  emailDeContato,
   linkWhatsapp,
   marcaDoSite,
   rotuloPreco,
@@ -45,7 +46,8 @@ const frase =
 const lema =
   dados.identidade?.lema?.trim() ||
   'Filmes de casamento clássicos, sensíveis e atemporais em Brasília e em qualquer destino onde o amor levar vocês.'
-const descricao = dados.identidade?.descricao?.trim() || DESCRICAO_SEO_PADRAO
+const descricao =
+  'O seu casamento contado com a emoção e a estética de um filme de cinema. Filmes clássicos, sensíveis e atemporais em Brasília e em qualquer destino.'
 const cidade = [dados.identidade?.cidade, dados.identidade?.uf].filter(Boolean).join(' / ')
 const sobreTitulo = dados.sobre?.titulo?.trim() || 'Sobre o Mayck'
 const sobreTexto =
@@ -73,18 +75,21 @@ const monograma = iniciais(marca)
 const retratoSobre = urlRetratoSobre(dados)
 const filmes = dados.filmes?.length ? dados.filmes : filmesFallback
 const slugTenant = dados.tenant?.slug?.trim() || 'maicon-jose'
-const tituloSeo = tituloSeoDaVitrine(dados)
+const tituloSeo = 'Mayck Filmes — Filmes de Casamento em Brasília-DF'
 const paragrafosSobre = sobreTexto.split(/\n\n+/).map((p) => p.trim()).filter(Boolean)
+const email = emailDeContato(dados)
 const youtubeUrl = dados.contato?.youtube?.url?.trim() || ''
 const youtubeRotulo = dados.contato?.youtube?.rotulo?.trim() || 'Mayck Filmes'
 const temAgenda = agendaTemMeses(dados.agenda)
 const og = imagemSocial(dados)
+const ogDimensoes = dimensoesImagemSocial(dados, og)
 const gaId = dados.analytics?.gaId?.trim() || ''
 const gtmId = dados.analytics?.gtmId?.trim() || ''
 const dadosEstruturados = [
   dadosNegocioJsonLd(dados, `${urlDoSite()}/`),
   faqJsonLd(faq.map((f) => ({ pergunta: f.pergunta, resposta: f.resposta }))),
   breadcrumbJsonLd([{ nome: 'Início', caminho: '/' }]),
+  ...videosJsonLd(filmes),
 ]
 ---
 
@@ -92,6 +97,7 @@ const dadosEstruturados = [
   titulo={tituloSeo}
   descricao={descricao}
   imagemOg={og}
+  imagemOgDimensoes={ogDimensoes}
   caminhoCanonico="/"
   dadosEstruturados={dadosEstruturados}
   marcaSite={marca}
@@ -121,7 +127,7 @@ const dadosEstruturados = [
         <div class="hero__ctas revelar revelar--3">
           {
             whatsapp ? (
-              <a class="btn btn--ouro" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <a class="btn btn--ouro" href={whatsapp} target="_blank" rel="noopener noreferrer" data-ga-local="hero">
                 Verificar disponibilidade de data
               </a>
             ) : (
@@ -230,7 +236,7 @@ const dadosEstruturados = [
                     ))}
                   </ul>
                   {waPacote ? (
-                    <a class="btn btn--ouro" href={waPacote} target="_blank" rel="noopener noreferrer">
+                    <a class="btn btn--ouro" href={waPacote} target="_blank" rel="noopener noreferrer" data-ga-local="pacotes">
                       Solicitar orçamento deste pacote
                     </a>
                   ) : (
@@ -337,15 +343,22 @@ const dadosEstruturados = [
       <a href="#contato">Contato</a>
       {
         instagramUrl ? (
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-ga-local="rodape">
             Instagram
+          </a>
+        ) : null
+      }
+      {
+        email ? (
+          <a href={`mailto:${email}`} data-ga-local="rodape">
+            {email}
           </a>
         ) : null
       }
     </div>
     <p class="rodape__credito">
       Desenvolvido por:{' '}
-      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer"
+      <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer" data-ga-local="rodape"
         >Thiago Albuquerque</a
       >
       {' · '}Estúdio Sites

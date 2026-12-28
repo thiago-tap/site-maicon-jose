@@ -76,7 +76,7 @@ const legenda = ['disponivel', 'poucas-datas', 'esgotado', 'sem-info'] as const
                   return (
                     <li class="agenda-mes" data-estado={estado}>
                       {waMes ? (
-                        <a href={waMes} target="_blank" rel="noopener noreferrer" data-mes={`${mes}-${ano}`}>
+                        <a href={waMes} target="_blank" rel="noopener noreferrer" data-mes={`${mes}-${ano}`} data-ga-local="agenda">
                           {corpo}
                         </a>
                       ) : (

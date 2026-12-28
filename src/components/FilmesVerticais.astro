@@ -78,7 +78,7 @@ const verticais = filmesVerticais(filmes)
           <p class="cinema__titulo" data-cinema-titulo></p>
           <p class="cinema__erro" data-cinema-erro hidden>
             Não foi possível carregar o filme.
-            <a data-cinema-escape href="#" target="_blank" rel="noopener noreferrer">
+            <a data-cinema-escape href="#" target="_blank" rel="noopener noreferrer" data-ga-local="filme">
               Abrir no YouTube
             </a>
           </p>
@@ -164,6 +164,7 @@ const verticais = filmesVerticais(filmes)
       })
       palcoEl.append(iframe)
 
+      if (cinemaEl.parentElement !== document.body) document.body.append(cinemaEl)
       cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
       const fecharBtn = cinemaEl.querySelector('.cinema__fechar')

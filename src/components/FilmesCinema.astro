@@ -143,7 +143,7 @@ const totalHorizontais = horizontais.length
       <p class="cinema__titulo" data-cinema-titulo></p>
       <p class="cinema__erro" data-cinema-erro hidden>
         Não foi possível carregar o vídeo.
-        <a data-cinema-escape href="#" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>
+        <a data-cinema-escape href="#" target="_blank" rel="noopener noreferrer" data-ga-local="filme">Abrir no YouTube</a>
       </p>
     </div>
   </div>
@@ -229,6 +229,7 @@ const totalHorizontais = horizontais.length
       })
       palcoEl.append(iframe)
 
+      if (cinemaEl.parentElement !== document.body) document.body.append(cinemaEl)
       cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
       const fecharBtn = cinemaEl.querySelector('.cinema__fechar')

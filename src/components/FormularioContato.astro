@@ -110,6 +110,8 @@ const lista = [...pacotes].filter((p) => p.nome?.trim())
 }
 
 <script>
+  import { paginaAtual, rastrear } from '../lib/rastreamento'
+
   const formulario = document.querySelector<HTMLFormElement>('[data-form-whatsapp]')
   const erro = document.querySelector<HTMLElement>('[data-erro]')
   const erroData = document.querySelector<HTMLElement>('[data-erro-data]')
@@ -175,6 +177,7 @@ const lista = [...pacotes].filter((p) => p.nome?.trim())
     ].join('\n')
 
     const url = `https://wa.me/${formulario.dataset.numero}?text=${encodeURIComponent(texto)}`
+    rastrear('clique_whatsapp', { local: 'formulario_agenda', pagina: paginaAtual() })
     const janela = window.open(url, '_blank')
     if (janela) janela.opener = null
     else location.href = url

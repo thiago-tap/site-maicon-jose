@@ -2,8 +2,17 @@
 import '../styles/fonts.css'
 import '../styles/global.css'
 import Consentimento from '../components/Consentimento.astro'
+import Rastreamento from '../components/Rastreamento.astro'
 import TagsGoogle from '../components/TagsGoogle.astro'
-import { absoluto, truncarMeta } from '../lib/seo'
+import {
+  absoluto,
+  OG_IMAGE_ALTURA,
+  OG_IMAGE_CAMINHO,
+  OG_IMAGE_LARGURA,
+  tipoImagemSocial,
+  truncarMeta,
+  type DimensoesImagem,
+} from '../lib/seo'
 import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url'
 import cormorant500 from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url'
 
@@ -11,6 +20,7 @@ type Props = {
   titulo: string
   descricao?: string
   imagemOg?: string
+  imagemOgDimensoes?: DimensoesImagem
   caminhoCanonico?: string
   /** JSON-LD objects (sem @context — o layout envelopa). */
   dadosEstruturados?: Array<Record<string, unknown> | null | undefined>
@@ -26,6 +36,7 @@ const {
   titulo,
   descricao = titulo,
   imagemOg,
+  imagemOgDimensoes,
   caminhoCanonico,
   dadosEstruturados = [],
   semIndice = false,
@@ -39,7 +50,18 @@ const {
 const descricaoMeta = truncarMeta(descricao)
 const caminho = caminhoCanonico || Astro.url.pathname || '/'
 const canonica = absoluto(caminho)
-const ogImagem = imagemOg?.startsWith('http') ? imagemOg : imagemOg ? absoluto(imagemOg) : undefined
+const ogImagem = imagemOg?.startsWith('http')
+  ? imagemOg
+  : imagemOg
+    ? absoluto(imagemOg)
+    : absoluto(OG_IMAGE_CAMINHO)
+const ogDimensoes = imagemOgDimensoes || (
+  ogImagem.endsWith(OG_IMAGE_CAMINHO) || ogImagem.includes('/og-image.jpg')
+    ? { largura: OG_IMAGE_LARGURA, altura: OG_IMAGE_ALTURA }
+    : undefined
+)
+const ogTipo = tipoImagemSocial(ogImagem)
+const ogAlt = `Mayck Filmes — Filmes de Casamento em Brasília-DF`
 const jsons = dadosEstruturados.filter(Boolean) as Record<string, unknown>[]
 ---
 
@@ -63,19 +85,17 @@ const jsons = dadosEstruturados.filter(Boolean) as Record<string, unknown>[]
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricaoMeta} />
     <meta property="og:url" content={canonica} />
-    {
-      ogImagem ? (
-        <>
-          <meta property="og:image" content={ogImagem} />
-          <meta property="og:image:alt" content={titulo} />
-        </>
-      ) : null
-    }
+    <meta property="og:image" content={ogImagem} />
+    <meta property="og:image:secure_url" content={ogImagem} />
+    <meta property="og:image:type" content={ogTipo} />
+    {ogDimensoes ? <meta property="og:image:width" content={String(ogDimensoes.largura)} /> : null}
+    {ogDimensoes ? <meta property="og:image:height" content={String(ogDimensoes.altura)} /> : null}
+    <meta property="og:image:alt" content={ogAlt} />
 
-    <meta name="twitter:card" content={ogImagem ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={titulo} />
     <meta name="twitter:description" content={descricaoMeta} />
-    {ogImagem ? <meta name="twitter:image" content={ogImagem} /> : null}
+    <meta name="twitter:image" content={ogImagem} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
@@ -115,6 +135,7 @@ const jsons = dadosEstruturados.filter(Boolean) as Record<string, unknown>[]
     </div>
     <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
     <Consentimento gaId={gaId} gtmId={gtmId} />
+    <Rastreamento />
   </body>
 </html>
 
