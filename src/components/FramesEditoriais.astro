@@ -21,12 +21,22 @@ const sizes =
 
 {
   mosaico ? (
-    <section class="frames" aria-label={mosaico.titulo || 'Cenas de casamento'}>
+    <section class="frames" aria-labelledby="frames-titulo" data-frames>
       <div class="container">
-        {mosaico.titulo ? <p class="rotulo frames__titulo revelar">{mosaico.titulo}</p> : null}
+        <p class="rotulo revelar">Cena a cena</p>
+        <h2 class="titulo-secao revelar" id="frames-titulo">{mosaico.titulo}</h2>
+        <p class="lead revelar">{mosaico.subtitulo}</p>
         <div class="frames__grade" data-qtd={layout}>
           {mosaico.fotos.map((foto, i) => (
-            <figure class={`frames__quadro revelar revelar--${Math.min(i, 3)}`}>
+            <button
+              type="button"
+              class={`frames__quadro revelar revelar--${Math.min(i, 3)}`}
+              data-frame-abrir
+              data-indice={i}
+              data-src={foto.src}
+              data-alt={foto.alt}
+              aria-label={`Ampliar foto ${i + 1} de ${quantidade}: ${foto.alt}`}
+            >
               <picture>
                 {foto.srcsetAvif ? (
                   <source type="image/avif" srcset={foto.srcsetAvif} sizes={sizes} />
@@ -34,7 +44,7 @@ const sizes =
                 {foto.srcset ? <source type="image/webp" srcset={foto.srcset} sizes={sizes} /> : null}
                 <img
                   src={foto.src}
-                  alt={foto.alt}
+                  alt=""
                   width={foto.width}
                   height={foto.height}
                   loading="lazy"
@@ -42,10 +52,193 @@ const sizes =
                   style={`object-position: ${foto.focoX}% ${foto.focoY}%`}
                 />
               </picture>
-            </figure>
+            </button>
           ))}
+        </div>
+      </div>
+
+      <div class="frames-lightbox" data-frames-lightbox hidden>
+        <div class="frames-lightbox__fundo" data-frames-fechar tabindex="-1"></div>
+        <div
+          class="frames-lightbox__dialogo"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Foto ampliada do mosaico"
+          data-frames-dialogo
+        >
+          <button type="button" class="frames-lightbox__fechar" data-frames-fechar aria-label="Fechar">
+            ×
+          </button>
+          <button
+            type="button"
+            class="frames-lightbox__nav frames-lightbox__nav--ant"
+            data-frames-ant
+            aria-label="Foto anterior"
+          >
+            ‹
+          </button>
+          <img class="frames-lightbox__img" data-frames-img alt="" />
+          <button
+            type="button"
+            class="frames-lightbox__nav frames-lightbox__nav--prox"
+            data-frames-prox
+            aria-label="Próxima foto"
+          >
+            ›
+          </button>
+          <p class="frames-lightbox__contador" data-frames-contador></p>
         </div>
       </div>
     </section>
   ) : null
 }
+
+<script>
+  function iniciar() {
+    const raiz = document.querySelector('[data-frames]')
+    if (!(raiz instanceof HTMLElement)) return
+    if (raiz.dataset.lightboxPronto === '1') return
+    raiz.dataset.lightboxPronto = '1'
+
+    const lightbox = raiz.querySelector('[data-frames-lightbox]')
+    const imagem = raiz.querySelector('[data-frames-img]')
+    const contador = raiz.querySelector('[data-frames-contador]')
+    const botoes = [...raiz.querySelectorAll('[data-frame-abrir]')]
+    if (
+      !(lightbox instanceof HTMLElement) ||
+      !(imagem instanceof HTMLImageElement) ||
+      !(contador instanceof HTMLElement) ||
+      botoes.length === 0
+    ) {
+      return
+    }
+
+    const lightboxEl = lightbox
+    const imagemEl = imagem
+    const contadorEl = contador
+    const fotos = botoes.map((botao) => ({
+      src: botao instanceof HTMLElement ? botao.dataset.src?.trim() || '' : '',
+      alt: botao instanceof HTMLElement ? botao.dataset.alt?.trim() || 'Foto do mosaico' : 'Foto do mosaico',
+    }))
+
+    let indice = 0
+    let ultimoFoco: HTMLElement | null = null
+    let toqueX = 0
+
+    function mostrar(proximo: number) {
+      const total = fotos.length
+      indice = ((proximo % total) + total) % total
+      const foto = fotos[indice]
+      imagemEl.src = foto.src
+      imagemEl.alt = foto.alt
+      contadorEl.textContent = `${indice + 1} / ${total}`
+    }
+
+    function definirFundoInerte(ativo: boolean) {
+      for (const filho of document.body.children) {
+        if (!(filho instanceof HTMLElement) || filho === lightboxEl) continue
+        filho.toggleAttribute('inert', ativo)
+      }
+    }
+
+    function focaveisDoLightbox(): HTMLElement[] {
+      return [...lightboxEl.querySelectorAll<HTMLElement>('button:not([disabled])')]
+    }
+
+    function abrir(botao: HTMLElement) {
+      const i = Number(botao.dataset.indice)
+      if (!Number.isFinite(i)) return
+      ultimoFoco = botao
+      mostrar(i)
+      if (lightboxEl.parentElement !== document.body) document.body.append(lightboxEl)
+      lightboxEl.hidden = false
+      document.body.classList.add('frames-aberto')
+      definirFundoInerte(true)
+      const fecharBtn = lightboxEl.querySelector('.frames-lightbox__fechar')
+      if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
+    }
+
+    function fechar() {
+      lightboxEl.hidden = true
+      document.body.classList.remove('frames-aberto')
+      definirFundoInerte(false)
+      imagemEl.removeAttribute('src')
+      ultimoFoco?.focus()
+      ultimoFoco = null
+    }
+
+    botoes.forEach((botao) => {
+      botao.addEventListener('click', () => {
+        if (botao instanceof HTMLElement) abrir(botao)
+      })
+    })
+
+    lightboxEl.addEventListener('click', (evento) => {
+      const alvo = evento.target
+      if (!(alvo instanceof Element)) return
+      if (alvo.closest('.frames-lightbox__fechar')) {
+        fechar()
+        return
+      }
+      if (
+        alvo.closest('.frames-lightbox__img, .frames-lightbox__nav, .frames-lightbox__contador')
+      ) {
+        return
+      }
+      fechar()
+    })
+
+    lightboxEl.querySelector('[data-frames-ant]')?.addEventListener('click', (evento) => {
+      evento.stopPropagation()
+      mostrar(indice - 1)
+    })
+    lightboxEl.querySelector('[data-frames-prox]')?.addEventListener('click', (evento) => {
+      evento.stopPropagation()
+      mostrar(indice + 1)
+    })
+
+    imagemEl.addEventListener('click', (evento) => {
+      evento.stopPropagation()
+    })
+
+    lightboxEl.addEventListener(
+      'touchstart',
+      (evento) => {
+        toqueX = evento.changedTouches[0]?.clientX ?? 0
+      },
+      { passive: true },
+    )
+    lightboxEl.addEventListener(
+      'touchend',
+      (evento) => {
+        const fimX = evento.changedTouches[0]?.clientX ?? toqueX
+        const delta = fimX - toqueX
+        if (Math.abs(delta) < 40) return
+        mostrar(delta < 0 ? indice + 1 : indice - 1)
+      },
+      { passive: true },
+    )
+
+    document.addEventListener('keydown', (evento) => {
+      if (lightboxEl.hidden) return
+      if (evento.key === 'Escape') fechar()
+      if (evento.key === 'ArrowLeft') mostrar(indice - 1)
+      if (evento.key === 'ArrowRight') mostrar(indice + 1)
+      if (evento.key !== 'Tab') return
+      const lista = focaveisDoLightbox()
+      if (lista.length === 0) return
+      const primeiro = lista[0]
+      const ultimo = lista[lista.length - 1]
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault()
+        ultimo.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primeiro.focus()
+      }
+    })
+  }
+
+  iniciar()
+  document.addEventListener('astro:page-load', iniciar)
+</script>
