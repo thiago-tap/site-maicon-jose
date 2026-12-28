@@ -8,15 +8,21 @@ type Props = {
 const { dados } = Astro.props
 const mosaico = mosaicoDaHome(dados)
 const quantidade = mosaico?.fotos.length ?? 0
-const layout = quantidade >= 5 ? 'muitas' : String(quantidade)
-const sizes =
-  quantidade <= 1
-    ? '(max-width: 48rem) 100vw, 42rem'
-    : quantidade === 2
-      ? '(max-width: 40rem) 100vw, 50vw'
-      : quantidade === 4
-        ? '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw'
-        : '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 33vw'
+const blocos: Array<{ inicio: number; fotos: NonNullable<typeof mosaico>['fotos'] }> = []
+if (mosaico) {
+  for (let inicio = 0; inicio < mosaico.fotos.length; ) {
+    const resto = mosaico.fotos.length - inicio
+    const tamanho = resto > 6 ? 6 : resto
+    blocos.push({ inicio, fotos: mosaico.fotos.slice(inicio, inicio + tamanho) })
+    inicio += tamanho
+  }
+}
+
+function sizesDaFoto(indiceNoBloco: number, tamanhoDoBloco: number): string {
+  if (tamanhoDoBloco <= 1) return '(max-width: 64rem) 100vw, 72rem'
+  if (indiceNoBloco === 0) return '(max-width: 40rem) 100vw, (max-width: 64rem) 66vw, 58vw'
+  return '(max-width: 40rem) 50vw, (max-width: 64rem) 33vw, 28vw'
+}
 ---
 
 {
@@ -26,33 +32,41 @@ const sizes =
         <p class="rotulo revelar">Cena a cena</p>
         <h2 class="titulo-secao revelar" id="frames-titulo">{mosaico.titulo}</h2>
         <p class="lead revelar">{mosaico.subtitulo}</p>
-        <div class="frames__grade" data-qtd={layout}>
-          {mosaico.fotos.map((foto, i) => (
-            <button
-              type="button"
-              class={`frames__quadro revelar revelar--${Math.min(i, 3)}`}
-              data-frame-abrir
-              data-indice={i}
-              data-src={foto.src}
-              data-alt={foto.alt}
-              aria-label={`Ampliar foto ${i + 1} de ${quantidade}: ${foto.alt}`}
-            >
-              <picture>
-                {foto.srcsetAvif ? (
-                  <source type="image/avif" srcset={foto.srcsetAvif} sizes={sizes} />
-                ) : null}
-                {foto.srcset ? <source type="image/webp" srcset={foto.srcset} sizes={sizes} /> : null}
-                <img
-                  src={foto.src}
-                  alt=""
-                  width={foto.width}
-                  height={foto.height}
-                  loading="lazy"
-                  decoding="async"
-                  style={`object-position: ${foto.focoX}% ${foto.focoY}%`}
-                />
-              </picture>
-            </button>
+        <div class="frames__mosaico">
+          {blocos.map((bloco) => (
+            <div class="frames__grade" data-qtd={String(bloco.fotos.length)}>
+              {bloco.fotos.map((foto, j) => {
+                const i = bloco.inicio + j
+                const sizes = sizesDaFoto(j, bloco.fotos.length)
+                return (
+                  <button
+                    type="button"
+                    class={`frames__quadro revelar revelar--${Math.min(i, 3)}`}
+                    data-frame-abrir
+                    data-indice={i}
+                    data-src={foto.src}
+                    data-alt={foto.alt}
+                    aria-label={`Ampliar foto ${i + 1} de ${quantidade}: ${foto.alt}`}
+                  >
+                    <picture>
+                      {foto.srcsetAvif ? (
+                        <source type="image/avif" srcset={foto.srcsetAvif} sizes={sizes} />
+                      ) : null}
+                      {foto.srcset ? <source type="image/webp" srcset={foto.srcset} sizes={sizes} /> : null}
+                      <img
+                        src={foto.src}
+                        alt=""
+                        width={foto.width}
+                        height={foto.height}
+                        loading="lazy"
+                        decoding="async"
+                        style={`object-position: ${foto.focoX}% ${foto.focoY}%`}
+                      />
+                    </picture>
+                  </button>
+                )
+              })}
+            </div>
           ))}
         </div>
       </div>
