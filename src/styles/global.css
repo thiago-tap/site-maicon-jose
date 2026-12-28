@@ -534,6 +534,9 @@ body.frames-aberto .consentimento {
   display: grid;
   place-items: center;
   padding: 1.25rem;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y;
 }
 
 .frames-lightbox__fundo {
@@ -548,7 +551,8 @@ body.frames-aberto .consentimento {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(96vw, 72rem);
+  width: min(100%, 72rem);
+  max-width: 100%;
   max-height: calc(100dvh - 2.5rem);
   pointer-events: none;
 }
@@ -587,8 +591,9 @@ body.frames-aberto .consentimento {
 }
 
 .frames-lightbox__fechar {
-  top: -0.35rem;
-  right: 0;
+  position: fixed;
+  top: 0.85rem;
+  right: 0.85rem;
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -617,10 +622,6 @@ body.frames-aberto .consentimento {
 }
 
 @media (width >= 48rem) {
-  .frames-lightbox__fechar {
-    top: -2.75rem;
-  }
-
   .frames-lightbox__nav--ant {
     left: -3.1rem;
   }
