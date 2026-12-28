@@ -188,13 +188,19 @@ const totalHorizontais = horizontais.length
       return
     }
 
+    const cinemaEl = cinema
+    const palcoEl = palco
+    const tituloNode = tituloEl
+    const erroNode = erroEl
+    const escapeNode = escapeEl
+
     let ultimoFoco: HTMLElement | null = null
 
     function fechar() {
-      cinema!.hidden = true
+      cinemaEl.hidden = true
       document.body.classList.remove('cinema-aberto')
-      palco!.replaceChildren()
-      erroEl!.hidden = true
+      palcoEl.replaceChildren()
+      erroNode.hidden = true
       ultimoFoco?.focus()
       ultimoFoco = null
     }
@@ -206,10 +212,10 @@ const totalHorizontais = horizontais.length
       if (!youtubeId) return
 
       ultimoFoco = botao
-      tituloEl!.textContent = titulo
-      escapeEl!.href = url
-      erroEl!.hidden = true
-      palco!.replaceChildren()
+      tituloNode.textContent = titulo
+      escapeNode.href = url
+      erroNode.hidden = true
+      palcoEl.replaceChildren()
 
       const iframe = document.createElement('iframe')
       iframe.src = montarEmbed(youtubeId)
@@ -219,13 +225,13 @@ const totalHorizontais = horizontais.length
       iframe.allowFullscreen = true
       iframe.referrerPolicy = 'strict-origin-when-cross-origin'
       iframe.addEventListener('error', () => {
-        erroEl!.hidden = false
+        erroNode.hidden = false
       })
-      palco!.append(iframe)
+      palcoEl.append(iframe)
 
-      cinema!.hidden = false
+      cinemaEl.hidden = false
       document.body.classList.add('cinema-aberto')
-      const fecharBtn = cinema!.querySelector('.cinema__fechar')
+      const fecharBtn = cinemaEl.querySelector('.cinema__fechar')
       if (fecharBtn instanceof HTMLElement) fecharBtn.focus()
     }
 
@@ -235,12 +241,12 @@ const totalHorizontais = horizontais.length
       })
     })
 
-    cinema.querySelectorAll('[data-cinema-fechar]').forEach((el) => {
+    cinemaEl.querySelectorAll('[data-cinema-fechar]').forEach((el) => {
       el.addEventListener('click', fechar)
     })
 
     document.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape' && !cinema.hidden) fechar()
+      if (evento.key === 'Escape' && !cinemaEl.hidden) fechar()
     })
   }
 

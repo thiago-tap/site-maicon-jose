@@ -5,19 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "check": "astro check",
     "build": "astro build",
     "build:rapido": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
-    "@fontsource-variable/outfit": "^5.3.1",
-    "@fontsource/cormorant-garamond": "^5.3.1",
-    "astro": "^7.5.0"
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "astro": "^7.5.3"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "wrangler": "^4.171.0"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=24"
@@ -34,7 +37,9 @@
       "undici@^8": "8.12.4",
       "ws": "8.23.1",
       "cross-spawn": "7.1.2",
-      "css-what": "8.1.0"
+      "css-what": "8.1.0",
+      "css-select": "7.0.0",
+      "domutils": "4.1.2"
     }
   }
 }

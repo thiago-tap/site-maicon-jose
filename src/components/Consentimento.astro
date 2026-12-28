@@ -46,6 +46,7 @@ const ativo = Boolean(gaId || gtmId)
       const CHAVE = 'mayck-consentimento-analytics'
       const aviso = document.querySelector<HTMLElement>('[data-consentimento]')
       if (aviso) {
+        const avisoEl = aviso
         window.dataLayer = window.dataLayer ?? []
         window.gtag =
           window.gtag ??
@@ -63,7 +64,7 @@ const ativo = Boolean(gaId || gtmId)
           } catch {
             /* ignore */
           }
-          aviso.hidden = true
+          avisoEl.hidden = true
           if (valor === 'aceito') conceder()
           else window.gtag!('consent', 'update', { analytics_storage: 'denied' })
         }
