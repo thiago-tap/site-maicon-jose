@@ -25,11 +25,13 @@ export const fallback: Vitrine = {
   },
   sobre: {
     titulo: 'Sobre o Mayck',
-    subtitulo: 'Mayck Filmes',
+    subtitulo: 'Maicon José · Diretor Audiovisual',
     resumo:
-      'Sou Maicon José, mas pode me chamar de Mayck. À frente da Mayck Filmes, transformo o grande dia em uma memória viva, clássica e cinematográfica.',
+      'Olá! Sou o Maicon José, mas pode me chamar de Mayck. À frente da Mayck Filmes, dedico meu olhar a transformar um dos dias mais importantes na vida de um casal em uma memória viva, clássica e cinematográfica.',
     apresentacao:
-      'Sou Maicon José, mas pode me chamar de Mayck. À frente da Mayck Filmes, dedico meu olhar a transformar um dos dias mais importantes da vida de um casal em uma memória viva, clássica e cinematográfica.\n\nAcredito que um bom filme de casamento vai muito além de câmeras e movimentos bonitos: ele precisa ter alma. Por isso, meu trabalho começa antes mesmo do “sim”, criando um ambiente leve e acolhedor para que vocês se sintam à vontade, sem poses forçadas. Cada sorriso espontâneo, o nervosismo no making of e o som real dos votos são registrados com discreção e sensibilidade para que, daqui a 20 anos, vocês sintam exatamente a mesma emoção ao apertar o play.\n\nBaseado em Brasília-DF e disponível para casamentos em todo o Brasil e no exterior, entrego uma experiência personalizada, com atendimento próximo, pontualidade e entrega rigorosa dentro do prazo acordado.',
+      'Olá! Sou o Maicon José, mas pode me chamar de Mayck. À frente da Mayck Filmes, dedico meu olhar a transformar um dos dias mais importantes na vida de um casal em uma memória viva, clássica e cinematográfica.',
+    corpo:
+      'Olá! Sou o Maicon José, mas pode me chamar de Mayck. À frente da Mayck Filmes, dedico meu olhar a transformar um dos dias mais importantes na vida de um casal em uma memória viva, clássica e cinematográfica.\n\nAcredito que um bom filme de casamento vai muito além de câmeras e movimentos bonitos: ele precisa ter alma. Por isso, meu trabalho começa muito antes do "sim", criando um ambiente leve, seguro e acolhedor para que vocês se sintam totalmente à vontade, sem poses forçadas.\n\nCada sorriso espontâneo, o frio na barriga no making of e o som autêntico dos votos são registrados com extrema discrição e sensibilidade para que, daqui a 20 anos, vocês sintam exatamente a mesma emoção ao apertar o play.\n\nBaseado em Brasília-DF e disponível para casamentos em todo o Brasil e no exterior, entrego uma experiência personalizada, com atendimento próximo, pontualidade e entrega rigorosa dentro do prazo acordado.',
     estilo:
       'Híbrido (cinematic + documental) — movimentos suaves, drone estratégico, foco na história e nos votos.',
     numeros: [],

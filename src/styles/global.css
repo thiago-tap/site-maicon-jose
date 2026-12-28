@@ -405,6 +405,55 @@ a {
   transition-delay: 0.36s;
 }
 
+/* —— Frames editoriais —— */
+.frames {
+  padding: clamp(2.25rem, 5.5vw, 4.25rem) 0;
+  background: var(--noite);
+}
+
+.frames__triptico {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+}
+
+@media (width >= 48rem) {
+  .frames__triptico {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+.frames__quadro {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--noite-suave);
+  border: 1px solid color-mix(in srgb, var(--ouro) 18%, transparent);
+}
+
+.frames__quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.frames__quadro:hover img {
+  transform: scale(1.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frames__quadro img {
+    transition: none;
+  }
+
+  .frames__quadro:hover img {
+    transform: none;
+  }
+}
+
 /* —— Filmes —— */
 .filmes {
   padding: 6rem 0;
@@ -743,19 +792,39 @@ body.cinema-aberto .consentimento {
 
 .sobre__texto .titulo-secao {
   text-align: left;
+  margin-bottom: 0.55rem;
+}
+
+.sobre__subtitulo {
+  margin: 0 0 1.15rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ouro);
 }
 
 .sobre__accent {
   width: 3.5rem;
   height: 2px;
-  margin: 0 0 1.4rem;
+  margin: 0 0 1.55rem;
   background: var(--ouro);
+}
+
+.sobre__corpo {
+  display: grid;
+  gap: 1.15rem;
 }
 
 .sobre__texto p {
   margin: 0 0 1rem;
   color: var(--cinza-claro);
   max-width: 36rem;
+}
+
+.sobre__corpo p {
+  margin: 0;
+  line-height: 1.8;
 }
 
 .sobre__estilo {
@@ -1941,6 +2010,7 @@ html.js .flutuante-topo:not([data-visivel]) {
 .faq,
 .contato,
 .agenda-faixa,
+.frames,
 .arquivo-masonry {
   content-visibility: auto;
   contain-intrinsic-size: 1px 720px;
