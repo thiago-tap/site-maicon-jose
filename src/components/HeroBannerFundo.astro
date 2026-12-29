@@ -86,8 +86,57 @@ const soFoto = !temVideo && Boolean(capaSrc)
           disablekb: '1',
           fs: '0',
           cc_load_policy: '0',
+          enablejsapi: '1',
+          origin: window.location.origin,
         })
         return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?${params}`
+      }
+
+      function desligarLegendas(player: YTPlayerBanner) {
+        try {
+          player.unloadModule('captions')
+          player.setOption('captions', 'track', {})
+        } catch {
+          /* o iframe ainda pode estar iniciando */
+        }
+      }
+
+      let apiPronta: Promise<void> | null = null
+
+      function carregarApiYoutube(): Promise<void> {
+        if (window.YT?.Player) return Promise.resolve()
+        if (apiPronta) return apiPronta
+        apiPronta = new Promise((resolve) => {
+          const anterior = window.onYouTubeIframeAPIReady
+          window.onYouTubeIframeAPIReady = () => {
+            anterior?.()
+            resolve()
+          }
+          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+            const script = document.createElement('script')
+            script.src = 'https://www.youtube.com/iframe_api'
+            script.async = true
+            document.head.append(script)
+          }
+        })
+        return apiPronta
+      }
+
+      let playerBanner: YTPlayerBanner | null = null
+
+      function ligarPlayer(iframe: HTMLIFrameElement) {
+        void carregarApiYoutube().then(() => {
+          if (!iframe.isConnected || !window.YT?.Player) return
+          playerBanner?.destroy()
+          playerBanner = new window.YT.Player(iframe, {
+            events: {
+              onReady: (evento) => desligarLegendas(evento.target),
+              onStateChange: (evento) => {
+                if (evento.data === window.YT?.PlayerState.PLAYING) desligarLegendas(evento.target)
+              },
+            },
+          })
+        })
       }
 
       function idParaViewport(raiz: HTMLElement): string | undefined {
@@ -102,6 +151,8 @@ const soFoto = !temVideo && Boolean(capaSrc)
 
       function montarIframe(raiz: HTMLElement, palco: HTMLElement) {
         const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        playerBanner?.destroy()
+        playerBanner = null
         palco.replaceChildren()
         if (reduzir) {
           palco.hidden = true
@@ -128,6 +179,7 @@ const soFoto = !temVideo && Boolean(capaSrc)
         palco.append(iframe)
         palco.hidden = false
         raiz.classList.add('hero__midia--video')
+        ligarPlayer(iframe)
       }
 
       function aplicar() {
