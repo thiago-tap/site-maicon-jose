@@ -102,6 +102,7 @@ const soFoto = !temVideo && Boolean(capaSrc)
       }
 
       let apiPronta: Promise<void> | null = null
+      let apiFalhou = false
 
       function carregarApiYoutube(): Promise<void> {
         if (window.YT?.Player) return Promise.resolve()
@@ -114,22 +115,29 @@ const soFoto = !temVideo && Boolean(capaSrc)
             } catch {
               /* outro carregador da API não pode travar o banner */
             }
+            apiFalhou = false
             resolve()
           }
-          const falhou = () => reject(new Error('iframe_api'))
+          const falhou = (script: HTMLScriptElement) => {
+            script.remove()
+            reject(new Error('iframe_api'))
+          }
           const existente = document.querySelector<HTMLScriptElement>(
             'script[src="https://www.youtube.com/iframe_api"]',
           )
-          if (existente) {
-            existente.addEventListener('error', falhou, { once: true })
+          if (existente && !apiFalhou) {
+            existente.addEventListener('error', () => falhou(existente), { once: true })
             return
           }
+          existente?.remove()
           const script = document.createElement('script')
           script.src = 'https://www.youtube.com/iframe_api'
           script.async = true
-          script.addEventListener('error', falhou, { once: true })
+          script.addEventListener('error', () => falhou(script), { once: true })
           document.head.append(script)
         }).catch(() => {
+          console.warn('Não foi possível carregar a API do YouTube para o banner.')
+          apiFalhou = true
           apiPronta = null
         })
         return apiPronta
