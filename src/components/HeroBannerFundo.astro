@@ -102,22 +102,43 @@ const soFoto = !temVideo && Boolean(capaSrc)
       }
 
       let apiPronta: Promise<void> | null = null
+      let apiFalhou = false
 
       function carregarApiYoutube(): Promise<void> {
         if (window.YT?.Player) return Promise.resolve()
         if (apiPronta) return apiPronta
-        apiPronta = new Promise((resolve) => {
+        apiPronta = new Promise<void>((resolve, reject) => {
           const anterior = window.onYouTubeIframeAPIReady
           window.onYouTubeIframeAPIReady = () => {
-            anterior?.()
+            try {
+              anterior?.()
+            } catch {
+              /* outro carregador da API não pode travar o banner */
+            }
+            apiFalhou = false
             resolve()
           }
-          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-            const script = document.createElement('script')
-            script.src = 'https://www.youtube.com/iframe_api'
-            script.async = true
-            document.head.append(script)
+          const falhou = (script: HTMLScriptElement) => {
+            script.remove()
+            reject(new Error('iframe_api'))
           }
+          const existente = document.querySelector<HTMLScriptElement>(
+            'script[src="https://www.youtube.com/iframe_api"]',
+          )
+          if (existente && !apiFalhou) {
+            existente.addEventListener('error', () => falhou(existente), { once: true })
+            return
+          }
+          existente?.remove()
+          const script = document.createElement('script')
+          script.src = 'https://www.youtube.com/iframe_api'
+          script.async = true
+          script.addEventListener('error', () => falhou(script), { once: true })
+          document.head.append(script)
+        }).catch(() => {
+          console.warn('Não foi possível carregar a API do YouTube para o banner.')
+          apiFalhou = true
+          apiPronta = null
         })
         return apiPronta
       }
