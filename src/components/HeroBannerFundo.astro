@@ -106,18 +106,31 @@ const soFoto = !temVideo && Boolean(capaSrc)
       function carregarApiYoutube(): Promise<void> {
         if (window.YT?.Player) return Promise.resolve()
         if (apiPronta) return apiPronta
-        apiPronta = new Promise((resolve) => {
+        apiPronta = new Promise<void>((resolve, reject) => {
           const anterior = window.onYouTubeIframeAPIReady
           window.onYouTubeIframeAPIReady = () => {
-            anterior?.()
+            try {
+              anterior?.()
+            } catch {
+              /* outro carregador da API não pode travar o banner */
+            }
             resolve()
           }
-          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-            const script = document.createElement('script')
-            script.src = 'https://www.youtube.com/iframe_api'
-            script.async = true
-            document.head.append(script)
+          const falhou = () => reject(new Error('iframe_api'))
+          const existente = document.querySelector<HTMLScriptElement>(
+            'script[src="https://www.youtube.com/iframe_api"]',
+          )
+          if (existente) {
+            existente.addEventListener('error', falhou, { once: true })
+            return
           }
+          const script = document.createElement('script')
+          script.src = 'https://www.youtube.com/iframe_api'
+          script.async = true
+          script.addEventListener('error', falhou, { once: true })
+          document.head.append(script)
+        }).catch(() => {
+          apiPronta = null
         })
         return apiPronta
       }
