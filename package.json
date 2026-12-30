@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "test": "node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/lib/seo.uploadDate.test.ts",
     "check": "astro check",
     "build": "astro build",
     "build:rapido": "astro build",
