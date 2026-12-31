@@ -142,6 +142,50 @@ function diaIso(valor: string | number | undefined | null): string | undefined {
   return /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : undefined
 }
 
+function diaValido(dia: string): boolean {
+  const [ano, mes, diaMes] = dia.split('-').map(Number)
+  const data = new Date(Date.UTC(ano, mes - 1, diaMes))
+  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === diaMes
+}
+
+function fusoValido(fuso: string): boolean {
+  if (fuso === 'Z') return true
+  const partes = fuso.match(/^([+-])(\d{2}):?(\d{2})$/)
+  if (!partes) return false
+  const horas = Number(partes[2])
+  const minutos = Number(partes[3])
+  return horas <= 14 && minutos <= 59
+}
+
+/**
+ * `uploadDate` do VideoObject em ISO 8601 com fuso.
+ * Data simples vira meia-noite em `-03:00`, sem mudar o dia.
+ * Horário e fuso da fonte são preservados. Sem data válida, não inventa valor.
+ */
+export function uploadDateIso8601(valor: string | number | undefined | null): string | undefined {
+  if (valor == null) return undefined
+  const texto = String(valor).trim()
+  if (!texto) return undefined
+
+  const partes = texto.match(
+    /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/,
+  )
+  if (!partes) return undefined
+
+  const [, dia, hora, minuto, segundo, fracao, fuso] = partes
+  if (!dia || !diaValido(dia)) return undefined
+  if (!hora || !minuto) return `${dia}T00:00:00-03:00`
+
+  const horas = Number(hora)
+  const minutos = Number(minuto)
+  const segundos = segundo == null ? 0 : Number(segundo)
+  if (horas > 23 || minutos > 59 || segundos > 59) return undefined
+  if (fuso && !fusoValido(fuso)) return undefined
+
+  if (fuso) return texto.includes(' ') ? texto.replace(' ', 'T') : texto
+  return `${dia}T${hora}:${minuto}:${segundo ?? '00'}${fracao ?? ''}-03:00`
+}
+
 function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {
   return (
     diaIso(filme.uploadDate) ||
@@ -149,6 +193,13 @@ function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {
     diaIso(filme.dataPublicacao) ||
     diaIso(filme.data)
   )
+}
+
+function uploadDateBrutoDoFilme(filme: FilmeVitrine): string | undefined {
+  for (const valor of [filme.uploadDate, filme.publicadoEm, filme.dataPublicacao, filme.data]) {
+    if (uploadDateIso8601(valor)) return String(valor).trim()
+  }
+  return undefined
 }
 
 /** Datas e durações conferidas nas páginas públicas dos trailers em 28/12/2026. */
@@ -222,7 +273,7 @@ async function buscarMetadadosYoutube(youtubeId: string): Promise<MetadadosVideo
     const html = await resposta.text()
     const player = playerDoYoutube(html)
     return {
-      uploadDate: diaIso(player?.publishDate),
+      uploadDate: uploadDateIso8601(player?.publishDate),
       duration: segundosParaIso(player?.lengthSeconds),
     }
   } catch {
@@ -279,12 +330,12 @@ export async function videoObjectJsonLd(filme: FilmeVitrine): Promise<Record<str
   const embedUrl = youtubeId ? `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}` : undefined
   const thumbnailUrl = thumbnailDoFilme(filme)
   const conhecido = youtubeId ? METADADOS_CONHECIDOS[youtubeId] : undefined
-  let uploadDate = dataDeUploadDoFilme(filme) || conhecido?.uploadDate
+  let uploadDate = uploadDateIso8601(uploadDateBrutoDoFilme(filme) || conhecido?.uploadDate)
   let duration = duracaoDoFilme(filme) || conhecido?.duration
 
   if (youtubeId && (!uploadDate || !duration)) {
     const remoto = await metadadosDoYoutube(youtubeId)
-    uploadDate = uploadDate || remoto.uploadDate
+    uploadDate = uploadDate || uploadDateIso8601(remoto.uploadDate)
     duration = duration || remoto.duration
   }
 
