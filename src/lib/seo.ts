@@ -148,6 +148,15 @@ function diaValido(dia: string): boolean {
   return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === diaMes
 }
 
+function fusoValido(fuso: string): boolean {
+  if (fuso === 'Z') return true
+  const partes = fuso.match(/^([+-])(\d{2}):?(\d{2})$/)
+  if (!partes) return false
+  const horas = Number(partes[2])
+  const minutos = Number(partes[3])
+  return horas <= 14 && minutos <= 59
+}
+
 /**
  * `uploadDate` do VideoObject em ISO 8601 com fuso.
  * Data simples vira meia-noite em `-03:00`, sem mudar o dia.
@@ -159,11 +168,11 @@ export function uploadDateIso8601(valor: string | number | undefined | null): st
   if (!texto) return undefined
 
   const partes = texto.match(
-    /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/,
+    /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/,
   )
   if (!partes) return undefined
 
-  const [, dia, hora, minuto, segundo, fuso] = partes
+  const [, dia, hora, minuto, segundo, fracao, fuso] = partes
   if (!dia || !diaValido(dia)) return undefined
   if (!hora || !minuto) return `${dia}T00:00:00-03:00`
 
@@ -171,9 +180,10 @@ export function uploadDateIso8601(valor: string | number | undefined | null): st
   const minutos = Number(minuto)
   const segundos = segundo == null ? 0 : Number(segundo)
   if (horas > 23 || minutos > 59 || segundos > 59) return undefined
+  if (fuso && !fusoValido(fuso)) return undefined
 
   if (fuso) return texto.includes(' ') ? texto.replace(' ', 'T') : texto
-  return `${dia}T${hora}:${minuto}:${segundo ?? '00'}-03:00`
+  return `${dia}T${hora}:${minuto}:${segundo ?? '00'}${fracao ?? ''}-03:00`
 }
 
 function dataDeUploadDoFilme(filme: FilmeVitrine): string | undefined {

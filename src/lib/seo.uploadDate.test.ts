@@ -27,6 +27,15 @@ describe('uploadDateIso8601', () => {
     assert.equal(uploadDateIso8601(''), undefined)
     assert.equal(uploadDateIso8601('sem-data'), undefined)
   })
+
+  it('rejeita fuso numérico fora do intervalo', () => {
+    assert.equal(uploadDateIso8601('2026-12-28T18:45:12+99:00'), undefined)
+    assert.equal(uploadDateIso8601('2026-12-28T18:45:12-03:99'), undefined)
+  })
+
+  it('preserva segundos fracionários ao completar o fuso', () => {
+    assert.equal(uploadDateIso8601('2026-12-28T18:45:12.250'), '2026-12-28T18:45:12.250-03:00')
+  })
 })
 
 describe('videoObjectJsonLd uploadDate', () => {
